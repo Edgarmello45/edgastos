@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123d2b"><title>EdGastos</title>
+<style>
+:root{--g:#123d2b;--g2:#1e6245;--bg:#f3f6f3;--ink:#17231c;--muted:#68756d;--line:#e2e9e3}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+.screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px}.panel{width:min(100%,440px);background:white;border-radius:24px;padding:26px;box-shadow:0 12px 40px #163c2412}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:24px}.mark{width:52px;height:52px;border-radius:15px;background:var(--g);color:white;display:grid;place-items:center;font-weight:850;font-size:22px;letter-spacing:-2px}
+h1{font-size:23px;margin:0}p{color:var(--muted);line-height:1.5}.field{display:block;margin:16px 0 6px;font-weight:650;font-size:13px}
+input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;background:#fbfcfb;font:inherit}button{font:inherit;cursor:pointer}
+.primary{width:100%;border:0;border-radius:12px;background:var(--g);color:white;padding:14px;font-weight:700;margin-top:20px}
+.error{color:#b42318;font-size:13px;min-height:18px}.notice{font-size:12px;margin-top:14px}
+#app{display:none;min-height:100vh}.top{background:var(--g);color:white;padding:22px 18px 28px;border-radius:0 0 25px 25px}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}.top .brand{margin:0}.top .mark{background:#ffffff1b;border:1px solid #ffffff30}
+.logout{background:#ffffff18;border:1px solid #ffffff55;color:white;border-radius:10px;padding:9px 12px;font-size:12px}
+.wrap{max-width:760px;margin:auto;padding:18px}.welcome{font-size:13px;color:#d4e5d9;margin:18px 0 4px}.headline{font-size:25px;font-weight:750}
+.summary{background:white;border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:-4px;box-shadow:0 8px 22px #163c2409}
+.summary small{color:var(--muted)}.amount{font-size:27px;font-weight:800;margin-top:5px}.section-title{font-size:17px;font-weight:750;margin:24px 2px 12px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.tile{border:1px solid var(--line);background:white;border-radius:16px;padding:16px;text-align:left;min-height:112px;color:var(--ink)}
+.tile .emoji{font-size:22px;display:block;margin-bottom:10px}.tile strong{display:block}.tile small{display:block;color:var(--muted);margin-top:4px;line-height:1.35}
+.foot{font-size:12px;color:var(--muted);text-align:center;padding:24px 8px}@media(min-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head>
+<body>
+<main id="login" class="screen"><section class="panel">
+<div class="brand"><div class="mark">EG</div><div><h1>EdGastos</h1><p style="margin:3px 0 0">Seu controle financeiro em um só lugar</p></div></div>
+<h2 style="font-size:19px;margin:0">Acessar sua conta</h2><p style="margin:7px 0 18px">Entre com seu e-mail e senha cadastrados.</p>
+<label class="field" for="email">E-mail</label><input id="email" type="email" autocomplete="username" placeholder="seuemail@exemplo.com">
+<label class="field" for="password">Senha</label><input id="password" type="password" autocomplete="current-password" placeholder="Sua senha">
+<button id="loginBtn" class="primary">Entrar</button>
+<button id="registerBtn" class="primary" style="background:#e8f0ea;color:var(--g);margin-top:10px">Criar minha conta</button>
+<div id="loginError" class="error" role="alert"></div><p class="notice">Nunca compartilhe sua senha com ninguém.</p>
+</section></main>
+<main id="app"><header class="top"><div class="toprow">
+<div class="brand"><div class="mark">EG</div><div><strong style="font-size:20px">EdGastos</strong><div style="font-size:11px;color:#d4e5d9">CONTROLE FINANCEIRO</div></div></div>
+<button id="logoutBtn" class="logout">Sair</button></div>
+<div class="welcome">Bem-vindo(a) ao seu painel</div><div class="headline">Tudo organizado em um só lugar.</div></header>
+<div class="wrap"><section class="summary"><small>Resumo geral</small><div class="amount">R$ 0,00</div><p style="margin:5px 0 0;font-size:12px">Os valores aparecerão aqui conforme você cadastrar seus lançamentos.</p></section>
+<div class="section-title">Escolha uma área</div><section class="tiles">
+<button class="tile" data-area="Uber"><span class="emoji">🚘</span><strong>Uber</strong><small>Ganhos, horas e quilômetros</small></button>
+<button class="tile" data-area="Veículo"><span class="emoji">🔧</span><strong>Veículo</strong><small>Combustível e manutenção</small></button>
+<button class="tile" data-area="Pessoal"><span class="emoji">👤</span><strong>Pessoal</strong><small>Receitas e despesas pessoais</small></button>
+<button class="tile" data-area="Casa"><span class="emoji">🏠</span><strong>Casa</strong><small>Contas e gastos domésticos</small></button>
+<button class="tile" data-area="Cartões"><span class="emoji">💳</span><strong>Cartões</strong><small>Faturas, compras e parcelas</small></button>
+<button class="tile" data-area="Resumo geral"><span class="emoji">📊</span><strong>Resumo geral</strong><small>Visão consolidada das áreas</small></button>
+</section><div class="foot">EdGastos • Primeira versão em construção</div></div></main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+const firebaseConfig={apiKey:"COLE_AQUI",authDomain:"COLE_AQUI",projectId:"edgastos-cd138",storageBucket:"COLE_AQUI",messagingSenderId:"COLE_AQUI",appId:"COLE_AQUI"};
+const configured=Object.values(firebaseConfig).every(v=>v&&!String(v).includes("COLE_AQUI"));
+const login=document.getElementById("login"),appScreen=document.getElementById("app"),err=document.getElementById("loginError");let auth=null;
+if(configured){auth=getAuth(initializeApp(firebaseConfig));onAuthStateChanged(auth,user=>{login.style.display=user?"none":"flex";appScreen.style.display=user?"block":"none"})}
+else err.textContent="O Firebase ainda precisa ser conectado ao aplicativo.";
+const email=()=>document.getElementById("email").value.trim(),password=()=>document.getElementById("password").value;
+document.getElementById("loginBtn").onclick=async()=>{err.textContent="";if(!auth)return err.textContent="Configure o Firebase antes de entrar.";try{await signInWithEmailAndPassword(auth,email(),password())}catch(e){err.textContent="Não foi possível entrar. Confira o e-mail e a senha."}};
+document.getElementById("registerBtn").onclick=async()=>{err.textContent="";if(!auth)return err.textContent="Configure o Firebase antes de criar a conta.";if(password().length<6)return err.textContent="A senha precisa ter pelo menos 6 caracteres.";try{await createUserWithEmailAndPassword(auth,email(),password())}catch(e){err.textContent="Não foi possível criar a conta. Verifique o e-mail e tente novamente."}};
+document.getElementById("logoutBtn").onclick=()=>auth&&signOut(auth);
+document.querySelectorAll("[data-area]").forEach(b=>b.onclick=()=>alert("A área "+b.dataset.area+" será desenvolvida na próxima etapa."));
+</script></body></html>
