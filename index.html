@@ -48,7 +48,14 @@ input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;ba
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,onAuthStateChanged,signOut}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
-const firebaseConfig={apiKey:"COLE_AQUI",authDomain:"COLE_AQUI",projectId:"edgastos-cd138",storageBucket:"COLE_AQUI",messagingSenderId:"COLE_AQUI",appId:"COLE_AQUI"};
+const firebaseConfig = {
+  apiKey: "COLE_AQUI_SUA_API_KEY",
+  authDomain: "COLE_AQUI_SEU_AUTH_DOMAIN",
+  projectId: "edgastos-cd138",
+  storageBucket: "COLE_AQUI_SEU_STORAGE_BUCKET",
+  messagingSenderId: "COLE_AQUI_SEU_MESSAGING_SENDER_ID",
+  appId: "COLE_AQUI_SEU_APP_ID"
+};
 const configured=Object.values(firebaseConfig).every(v=>v&&!String(v).includes("COLE_AQUI"));
 const login=document.getElementById("login"),appScreen=document.getElementById("app"),err=document.getElementById("loginError");let auth=null;
 if(configured){auth=getAuth(initializeApp(firebaseConfig));onAuthStateChanged(auth,user=>{login.style.display=user?"none":"flex";appScreen.style.display=user?"block":"none"})}
