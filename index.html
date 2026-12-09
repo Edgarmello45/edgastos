@@ -114,19 +114,28 @@ const email=()=>document.getElementById("email").value.trim(),password=()=>docum
 document.getElementById("loginBtn").onclick=async()=>{err.textContent="";if(!auth)return err.textContent="Configure o Firebase antes de entrar.";try{await signInWithEmailAndPassword(auth,email(),password())}catch(e){err.textContent="Não foi possível entrar. Confira o e-mail e a senha."}};
 document.getElementById("registerBtn").onclick=async()=>{err.textContent="";if(!auth)return err.textContent="Configure o Firebase antes de criar a conta.";if(password().length<6)return err.textContent="A senha precisa ter pelo menos 6 caracteres.";try{await createUserWithEmailAndPassword(auth,email(),password())}catch(e){err.textContent="Não foi possível criar a conta. Verifique o e-mail e tente novamente."}};
 document.getElementById("logoutBtn").onclick=()=>auth&&signOut(auth);
+
 const uberScreen=document.getElementById("uberScreen");
-const mainContent=document.querySelector("#app .wrap");
+
+const mainParts=document.querySelectorAll(
+  "#app .wrap > .summary, #app .wrap > .section-title, #app .wrap > .tiles, #app .wrap > .foot"
+);
 
 document.querySelectorAll("[data-area]").forEach(b=>{
   b.onclick=()=>{
     if(b.dataset.area==="Uber"){
-      mainContent.style.display="none";
+      mainParts.forEach(el=>el.style.display="none");
       uberScreen.style.display="block";
     }else{
       alert("A área "+b.dataset.area+" será configurada em breve.");
     }
   };
 });
+
+document.getElementById("backUber").onclick=()=>{
+  uberScreen.style.display="none";
+  mainParts.forEach(el=>el.style.display="");
+};
 
 document.getElementById("backUber").onclick=()=>{
   uberScreen.style.display="none";
