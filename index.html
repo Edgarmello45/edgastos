@@ -57,7 +57,16 @@ input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;ba
   <input type="date" id="uberDate">
 
   <label>Horário de início</label>
-  <input type="time" id="uberStart">
+  <div style="display:flex;gap:10px;align-items:center">
+  <select id="uberStartHour" style="flex:1;padding:14px;border-radius:12px">
+    <option value="">Hora</option>
+  </select>
+  <strong>:</strong>
+  <select id="uberStartMinute" style="flex:1;padding:14px;border-radius:12px">
+    <option value="">Minuto</option>
+  </select>
+</div>
+<input type="hidden" id="uberStart">
 
   <label>Horário de término</label>
   <input type="time" id="uberEnd">
