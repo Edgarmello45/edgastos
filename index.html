@@ -182,13 +182,10 @@ const mainParts=document.querySelectorAll(
 document.querySelectorAll("[data-area]").forEach(b=>{
   b.onclick=()=>{
     if(b.dataset.area==="Uber"){
-      mainParts.forEach(el=>el.style.display="none");
-      uberScreen.style.display="block";
-    }else{
-      alert("A área "+b.dataset.area+" será configurada em breve.");
-    }
-  };
-});
+  setTodayIfEmpty();
+  mainParts.forEach(el=>el.style.display="none");
+  uberScreen.style.display="block";
+}
 
 document.getElementById("backUber").onclick=()=>{
   uberScreen.style.display="none";
