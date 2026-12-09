@@ -158,10 +158,12 @@ const uberScreen=document.getElementById("uberScreen");
   }
 
   const update=()=>{
-    hiddenInput.value=hourSelect.value && minuteSelect.value
-      ? hourSelect.value+":"+minuteSelect.value
-      : "";
-  };
+  hiddenInput.value=hourSelect.value && minuteSelect.value
+    ? hourSelect.value+":"+minuteSelect.value
+    : "";
+
+  updateUberReport();
+};
 
   hourSelect.addEventListener("change",update);
   minuteSelect.addEventListener("change",update);
