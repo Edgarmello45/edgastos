@@ -231,18 +231,17 @@ const mainParts=document.querySelectorAll(
 document.querySelectorAll("[data-area]").forEach(b=>{
   b.onclick=()=>{
     if(b.dataset.area==="Uber"){
-  setTodayIfEmpty();
-  mainParts.forEach(el=>el.style.display="none");
-  uberScreen.style.display="block";
-}
+      setTodayIfEmpty();
+      mainParts.forEach(el=>el.style.display="none");
+      uberScreen.style.display="block";
+    }else{
+      alert("A área "+b.dataset.area+" será configurada em breve.");
+    }
+  };
+});
 
 document.getElementById("backUber").onclick=()=>{
   uberScreen.style.display="none";
   mainParts.forEach(el=>el.style.display="");
-};
-
-document.getElementById("backUber").onclick=()=>{
-  uberScreen.style.display="none";
-  mainContent.style.display="block";
 };
 </script></body></html>
