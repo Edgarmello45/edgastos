@@ -44,6 +44,55 @@ input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;ba
 <button class="tile" data-area="Casa"><span class="emoji">🏠</span><strong>Casa</strong><small>Contas e gastos domésticos</small></button>
 <button class="tile" data-area="Cartões"><span class="emoji">💳</span><strong>Cartões</strong><small>Faturas, compras e parcelas</small></button>
 <button class="tile" data-area="Resumo geral"><span class="emoji">📊</span><strong>Resumo geral</strong><small>Visão consolidada das áreas</small></button>
+<section id="uberScreen" style="display:none;padding:16px">
+  <button id="backUber">← Voltar ao painel</button>
+
+  <h2>🚘 Controle Uber</h2>
+  <p>Registro diário da jornada de trabalho</p>
+
+  <h3>1. Jornada</h3>
+
+  <label>Data do trabalho</label>
+  <input type="date" id="uberDate">
+
+  <label>Horário de início</label>
+  <input type="time" id="uberStart">
+
+  <label>Horário de término</label>
+  <input type="time" id="uberEnd">
+
+  <h3>2. Quilometragem</h3>
+
+  <label>Odômetro inicial (km)</label>
+  <input type="number" id="uberKmStart" min="0">
+
+  <label>Odômetro final (km)</label>
+  <input type="number" id="uberKmEnd" min="0">
+
+  <h3>3. Ganhos brutos</h3>
+
+  <label>Ganhos Uber (R$)</label>
+  <input type="number" id="gainUber" min="0" step="0.01">
+
+  <label>Ganhos 99 (R$)</label>
+  <input type="number" id="gain99" min="0" step="0.01">
+
+  <label>Ganhos Particular (R$)</label>
+  <input type="number" id="gainPrivate" min="0" step="0.01">
+
+  <h3>Resumo automático</h3>
+
+  <p>Ganho bruto: <strong id="grossTotal">R$ 0,00</strong></p>
+  <p>Quilômetros rodados: <strong id="kmTotal">0 km</strong></p>
+  <p>Horas trabalhadas: <strong id="hoursTotal">0 h</strong></p>
+  <p>Ganho por km: <strong id="perKm">R$ 0,00</strong></p>
+  <p>Ganho por hora: <strong id="perHour">R$ 0,00</strong></p>
+
+  <button id="saveUber">Salvar jornada</button>
+
+  <h3>Histórico de jornadas</h3>
+  <div id="uberHistory">Nenhuma jornada cadastrada.</div>
+</section>
 </section><div class="foot">EdGastos • Primeira versão em construção</div></div></main>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
