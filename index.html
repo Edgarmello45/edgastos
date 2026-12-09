@@ -21,6 +21,211 @@ input{width:100%;padding:14px;border:1px solid var(--line);border-radius:12px;ba
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.tile{border:1px solid var(--line);background:white;border-radius:16px;padding:16px;text-align:left;min-height:112px;color:var(--ink)}
 .tile .emoji{font-size:22px;display:block;margin-bottom:10px}.tile strong{display:block}.tile small{display:block;color:var(--muted);margin-top:4px;line-height:1.35}
 .foot{font-size:12px;color:var(--muted);text-align:center;padding:24px 8px}@media(min-width:600px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+  
+/* ===== EDGASTOS - IDENTIDADE VISUAL ===== */
+
+:root{
+  --g:#00d94b;
+  --g2:#a5ff28;
+  --bg:#050805;
+  --ink:#f5f7f5;
+  --muted:#a2ada5;
+  --line:#26352a;
+  --card:#101812;
+}
+
+body{
+  background:var(--bg);
+  color:var(--ink);
+}
+
+.screen{
+  background:
+    radial-gradient(ellipse at top, #10351d 0%, #050805 65%);
+}
+
+.panel{
+  background:linear-gradient(145deg,#142019,#090e0a);
+  border:1px solid #25432d;
+  box-shadow:0 15px 50px #0009,0 0 25px #00d94b12;
+  color:var(--ink);
+}
+
+.brand{
+  gap:14px;
+}
+
+.mark{
+  background:linear-gradient(135deg,#00d94b,#087b35);
+  color:#fff;
+  box-shadow:0 0 20px #00d94b45;
+}
+
+h1,h2,h3{
+  color:var(--ink);
+}
+
+p{
+  color:var(--muted);
+}
+
+.field{
+  color:#e5eee7;
+}
+
+input,select,textarea{
+  background:#0b120d;
+  color:#fff;
+  border:1px solid #304737;
+}
+
+input:focus,select:focus,textarea:focus{
+  outline:none;
+  border-color:var(--g);
+  box-shadow:0 0 0 3px #00d94b20;
+}
+
+input::placeholder{
+  color:#758078;
+}
+
+.primary{
+  background:linear-gradient(110deg,#00b943,#69ed28);
+  color:#041007;
+  box-shadow:0 5px 18px #00d94b30;
+}
+
+.primary:active{
+  transform:scale(.98);
+}
+
+#app{
+  background:#050805;
+}
+
+.top{
+  background:
+    radial-gradient(ellipse at top right,#12602d 0%,transparent 65%),
+    linear-gradient(135deg,#07140b,#0d2414);
+  border-bottom:1px solid #245a32;
+  box-shadow:0 10px 30px #0006;
+}
+
+.top .mark{
+  background:#00d94b18;
+  border:1px solid #00d94b70;
+}
+
+.logout{
+  background:#102819;
+  border:1px solid #3b7048;
+  color:#dffff0;
+}
+
+.wrap{
+  color:var(--ink);
+}
+
+.welcome{
+  color:#a5d7b2;
+}
+
+.headline{
+  color:#fff;
+}
+
+.summary{
+  background:linear-gradient(145deg,#142019,#0b110d);
+  border:1px solid #294832;
+  box-shadow:0 8px 25px #0005;
+}
+
+.summary small{
+  color:#a5b5a9;
+}
+
+.amount{
+  color:var(--g2);
+}
+
+.section-title{
+  color:#f5fff7;
+}
+
+.tile{
+  background:linear-gradient(145deg,#142019,#0a100c);
+  border:1px solid #294832;
+  color:#fff;
+  box-shadow:0 6px 18px #0004;
+  transition:transform .2s,border-color .2s;
+}
+
+.tile:active{
+  transform:scale(.97);
+  border-color:var(--g);
+}
+
+.tile small{
+  color:#a2b0a5;
+}
+
+.tile .emoji{
+  filter:drop-shadow(0 0 5px #00d94b40);
+}
+
+.foot{
+  color:#77877b;
+}
+
+/* Área de trabalho Uber */
+
+#uberScreen{
+  background:#050805;
+  color:#f5f7f5;
+}
+
+#uberScreen h2,
+#uberScreen h3{
+  color:#f5fff7;
+}
+
+#uberScreen label{
+  color:#cbd8ce;
+}
+
+#uberScreen button{
+  border-radius:12px;
+}
+
+#uberScreen input,
+#uberScreen select{
+  background:#0b120d;
+  color:#fff;
+  border:1px solid #304737;
+}
+
+#uberScreen strong{
+  color:#a5ff28;
+}
+
+#uberHistory{
+  color:#fff;
+}
+
+@media(max-width:380px){
+  .panel{
+    padding:20px;
+  }
+
+  .headline{
+    font-size:22px;
+  }
+
+  .amount{
+    font-size:24px;
+  }
+}
+
 </style></head>
 <body>
 <main id="login" class="screen"><section class="panel">
