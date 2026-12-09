@@ -193,6 +193,7 @@ function setTodayIfEmpty(){
   document.getElementById(prefix+"Hour").value=hour;
   document.getElementById(prefix+"Minute").value=minute;
   document.getElementById(prefix).value=hour+":"+minute;
+  updateUberReport();
 }
 
 document.getElementById("startJourney").onclick=()=>{
