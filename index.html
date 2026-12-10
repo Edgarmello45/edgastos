@@ -391,6 +391,313 @@ input::placeholder{
   letter-spacing:1px;
   text-transform:lowercase;
 }  
+
+/* =========================================
+   EDGASTOS 1.0 — TELA DE LOGIN DEFINITIVA
+   ========================================= */
+
+#login{
+  min-height:100vh;
+  min-height:100svh;
+  padding:12px;
+  background:#000;
+  overflow:hidden;
+  position:relative;
+  isolation:isolate;
+}
+
+#login .panel{
+  width:100%;
+  max-width:430px;
+  min-height:calc(100vh - 24px);
+  min-height:calc(100svh - 24px);
+  padding:clamp(24px,5vw,38px);
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  border:2px solid #35ff91;
+  border-radius:42px;
+  background:
+    radial-gradient(ellipse at 50% 12%,#063b19 0%,transparent 40%),
+    radial-gradient(ellipse at 50% 90%,#003b19 0%,transparent 38%),
+    linear-gradient(155deg,#020a04,#000 58%,#020b04);
+  box-shadow:
+    0 0 8px #00ff70,
+    0 0 24px #00ff7045,
+    inset 0 0 35px #00e64d12;
+}
+
+/* Arcos luminosos superiores e inferiores */
+#login .panel::before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  width:145%;
+  height:230px;
+  top:-105px;
+  left:-25%;
+  border-bottom:2px solid #37ff8c;
+  border-radius:0 0 55% 48%;
+  transform:rotate(-12deg);
+  box-shadow:
+    0 8px 18px #00ff7540,
+    0 14px 30px #00e64d25;
+}
+
+#login .panel::after{
+  content:"";
+  position:absolute;
+  z-index:0;
+  pointer-events:none;
+  width:145%;
+  height:150px;
+  bottom:-90px;
+  left:-22%;
+  border-top:2px solid #38ff8b;
+  border-radius:50% 50% 0 0;
+  transform:rotate(-5deg);
+  box-shadow:
+    0 -8px 20px #00ff7540,
+    0 -15px 30px #00e64d25;
+}
+
+/* Conteúdo acima dos efeitos */
+#login .panel > *{
+  position:relative;
+  z-index:1;
+}
+
+/* Cabeçalho da marca */
+#login .login-brand{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:14px;
+  margin:0 0 clamp(48px,10vh,100px);
+  flex-shrink:0;
+}
+
+#login .login-mark{
+  width:92px;
+  height:76px;
+  flex:0 0 92px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  position:relative;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  color:#fff;
+  font-size:55px;
+  font-weight:950;
+  letter-spacing:-8px;
+  box-shadow:none;
+}
+
+#login .login-mark::first-letter{
+  color:#fff;
+}
+
+#login .login-mark::after{
+  content:"↗";
+  position:absolute;
+  right:-2px;
+  bottom:2px;
+  color:#42ff00;
+  font-size:34px;
+  font-weight:900;
+  text-shadow:0 0 12px #39ff00;
+}
+
+#login .login-divider{
+  width:2px;
+  height:72px;
+  background:#fff;
+  flex-shrink:0;
+}
+
+#login .login-wordmark{
+  min-width:0;
+}
+
+#login .login-wordmark div{
+  font-size:clamp(25px,6vw,35px);
+  line-height:1;
+  white-space:nowrap;
+  letter-spacing:-1.5px;
+}
+
+#login .login-wordmark span{
+  color:#fff;
+  font-weight:750;
+}
+
+#login .login-wordmark strong{
+  color:#43ff00;
+  font-weight:850;
+  text-shadow:0 0 12px #35ff0030;
+}
+
+#login .login-wordmark small{
+  display:block;
+  margin-top:8px;
+  color:#e8f4eb;
+  font-size:clamp(8px,2vw,11px);
+  letter-spacing:2px;
+  white-space:nowrap;
+}
+
+/* Boas-vindas */
+#login .login-welcome{
+  margin:0;
+  color:#fff;
+  text-align:center;
+  font-size:clamp(21px,5vw,27px);
+  font-weight:800;
+  line-height:1.25;
+}
+
+#login .login-welcome span{
+  color:#49ff16;
+}
+
+#login .login-subtitle{
+  max-width:300px;
+  margin:12px auto 35px;
+  color:#f0f4f0;
+  text-align:center;
+  font-size:clamp(15px,3.8vw,19px);
+  line-height:1.45;
+}
+
+/* Campos */
+#login .field{
+  display:block;
+  margin:0 0 7px;
+  color:#d9e9dc;
+  font-size:13px;
+  font-weight:600;
+}
+
+#login input{
+  width:100%;
+  height:62px;
+  padding:0 18px;
+  border:2px solid #23c85a;
+  border-radius:19px;
+  background:linear-gradient(110deg,#031408,#06150b);
+  color:#fff;
+  font-size:16px;
+  box-shadow:
+    inset 0 0 12px #00ff0010,
+    0 0 8px #00ff0015;
+}
+
+#login input::placeholder{
+  color:#cbd5cd;
+  opacity:1;
+}
+
+#login input:focus{
+  outline:none;
+  border-color:#52ff76;
+  box-shadow:
+    0 0 0 2px #35ff3830,
+    0 0 16px #00ff4540;
+}
+
+/* Botão Entrar */
+#login #loginBtn{
+  width:100%;
+  min-height:66px;
+  margin-top:24px;
+  border:1px solid #8aff55;
+  border-radius:22px;
+  background:linear-gradient(180deg,#65ff20 0%,#16ec00 100%);
+  color:#001b05;
+  font-size:23px;
+  font-weight:900;
+  letter-spacing:.2px;
+  box-shadow:
+    0 0 12px #42ff0045,
+    0 5px 18px #00ff3040,
+    inset 0 2px 4px #ffffff70;
+}
+
+#login #loginBtn:active{
+  transform:scale(.98);
+}
+
+/* Cadastro discreto */
+#login #registerBtn{
+  min-height:42px;
+  margin-top:12px;
+  padding:8px;
+  border:0;
+  background:transparent !important;
+  color:#9cff85 !important;
+  box-shadow:none;
+  font-size:13px;
+  font-weight:650;
+  text-decoration:underline;
+}
+
+/* Mensagens */
+#login .error{
+  min-height:18px;
+  margin-top:8px;
+  color:#ff7777;
+  text-align:center;
+  font-size:13px;
+}
+
+#login .notice{
+  margin:10px 0 0;
+  color:#91a99a;
+  text-align:center;
+  font-size:11px;
+}
+
+/* Ajustes para celulares menores */
+@media(max-width:380px){
+  #login{
+    padding:7px;
+  }
+
+  #login .panel{
+    min-height:calc(100svh - 14px);
+    padding:22px 19px;
+    border-radius:32px;
+  }
+
+  #login .login-brand{
+    gap:9px;
+    margin-bottom:42px;
+  }
+
+  #login .login-mark{
+    width:72px;
+    flex-basis:72px;
+    font-size:46px;
+  }
+
+  #login .login-divider{
+    height:58px;
+  }
+
+  #login .login-wordmark div{
+    font-size:24px;
+  }
+
+  #login input{
+    height:57px;
+  }
+}
+  
 </style></head>
 <body>
 <main id="login" class="screen"><section class="panel">
