@@ -369,6 +369,28 @@ input::placeholder{
 #login #registerBtn:active{
   transform:scale(.98);
 } 
+/* Separador entre cadastro e biometria */
+.login-or{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  margin:22px 0;
+  color:#91a398;
+  font-size:12px;
+}
+
+.login-or::before,
+.login-or::after{
+  content:"";
+  flex:1;
+  height:1px;
+  background:linear-gradient(90deg,transparent,#42634b,transparent);
+}
+
+.login-or span{
+  letter-spacing:1px;
+  text-transform:lowercase;
+}  
 </style></head>
 <body>
 <main id="login" class="screen"><section class="panel">
