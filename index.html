@@ -1054,24 +1054,79 @@ input::placeholder{
 
 </style></head>
 <body>
-<main id="login" class="screen"><section class="panel">
-<div class="brand login-brand">
-  <div class="login-mark">EG</div>
-  <div class="login-divider"></div>
-  <div class="login-wordmark">
-    <div><span>Ed</span><strong>Gastos</strong></div>
-    <small>CONTROLE FINANCEIRO</small>
-  </div>
-</div>
-<h2 class="login-welcome">Bem-vindo ao <span>EdGastos!</span></h2>
-<p class="login-subtitle">Seu controle financeiro sempre com você.</p>
-<label class="field" for="email">E-mail</label><input id="email" type="email" autocomplete="username" placeholder="seuemail@exemplo.com">
-<label class="field" for="password">Senha</label><input id="password" type="password" autocomplete="current-password" placeholder="Sua senha">
-<button id="loginBtn" class="primary">Entrar</button>
-<button id="registerBtn" class="primary" style="background:#e8f0ea;color:var(--g);margin-top:10px">Criar minha conta</button>
- <div class="login-or"><span>ou</span></div> 
-<div id="loginError" class="error" role="alert"></div><p class="notice">Nunca compartilhe sua senha com ninguém.</p>
-</section></main>
+
+<main id="login" class="screen">
+  <section class="panel login-panel">
+
+    <div class="login-top-art" aria-hidden="true">
+      <span></span><span></span><span></span>
+      <span></span><span></span><span></span>
+      <i></i>
+    </div>
+
+    <header class="login-brand">
+      <img src="logo-edgastos.png" alt="EdGastos">
+    </header>
+
+    <div class="login-content">
+      <h2 class="login-welcome">
+        Bem-vindo ao <span>EdGastos!</span>
+      </h2>
+
+      <p class="login-subtitle">
+        Seu controle financeiro<br>sempre com você.
+      </p>
+
+      <label class="field" for="email">E-mail</label>
+      <div class="login-input-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/>
+        </svg>
+        <input id="email" type="email"
+          autocomplete="username"
+          placeholder="seuemail@exemplo.com">
+      </div>
+
+      <label class="field" for="password">Senha</label>
+      <div class="login-input-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <rect x="4" y="10" width="16" height="11" rx="2"/>
+          <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+        </svg>
+        <input id="password" type="password"
+          autocomplete="current-password"
+          placeholder="Sua senha">
+      </div>
+
+      <button id="loginBtn" class="primary login-submit">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
+        </svg>
+        <span>Entrar</span>
+      </button>
+
+      <button id="registerBtn" class="login-register">
+        Criar minha conta
+      </button>
+
+      <div id="loginError" class="error" role="alert"></div>
+    </div>
+
+    <footer class="login-footer">
+      <div class="login-footer-rule"></div>
+      <svg viewBox="0 0 70 58" aria-hidden="true">
+        <path d="M4 29 23 18l12 5L60 4M48 4h12v12"/>
+        <path d="M8 36h12v17H8zM28 29h12v24H28zM48 21h12v32H48z"/>
+      </svg>
+      <div>
+        <span>Desenvolvedores:</span>
+        <strong>Edgar Mello &amp; ChatGPT</strong>
+      </div>
+    </footer>
+
+  </section>
+</main>
+
 <main id="app"><header class="top"><div class="toprow">
 <div class="brand"><div class="mark">EG</div><div><strong style="font-size:20px">EdGastos</strong><div style="font-size:11px;color:#d4e5d9">CONTROLE FINANCEIRO</div></div></div>
 <button id="logoutBtn" class="logout">Sair</button></div>
