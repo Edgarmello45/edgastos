@@ -1,4 +1,3 @@
-
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
 
 import {
@@ -6,7 +5,10 @@ import {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
-  signOut
+  signOut,
+  GoogleAuthProvider,
+  signInWithRedirect,
+  sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
 export const firebaseConfig = {
@@ -23,15 +25,23 @@ export const configured = Object.values(firebaseConfig).every(
 );
 
 export let auth = null;
+export let googleProvider = null;
 
 if (configured) {
   const firebaseApp = initializeApp(firebaseConfig);
   auth = getAuth(firebaseApp);
+  googleProvider = new GoogleAuthProvider();
+  googleProvider.setCustomParameters({
+    prompt: "select_account"
+  });
 }
 
 export {
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
   onAuthStateChanged,
-  signOut
+  signOut,
+  signInWithRedirect,
+  sendPasswordResetEmail
 };
+
