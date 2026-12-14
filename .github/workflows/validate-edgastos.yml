@@ -20,6 +20,7 @@ jobs:
           node --version
           node --input-type=module --check < js/firebase.js
           node --input-type=module --check < js/app.js
+          node --input-type=module --check < js/modules/finance.js
           node --input-type=module --check < js/modules/uber.js
       - name: Executar testes de cálculos e despesas do Uber
         run: node --test tests/uber-calculations.test.js
