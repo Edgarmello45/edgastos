@@ -85,15 +85,14 @@
 <div class="brand"><div class="mark">EG</div><div><strong style="font-size:20px">EdGastos</strong><div style="font-size:11px;color:#d4e5d9">CONTROLE FINANCEIRO</div></div></div>
 <button id="logoutBtn" class="logout">Sair</button></div>
 <div class="welcome">Bem-vindo(a) ao seu painel</div><div class="headline">Tudo organizado em um só lugar.</div></header>
-<div class="wrap"><section class="summary"><small>Resumo geral</small><div class="amount">R$ 0,00</div><p style="margin:5px 0 0;font-size:12px">Os valores aparecerão aqui conforme você cadastrar seus lançamentos.</p></section>
+<div class="wrap"><div id="dashboard"><section class="summary"><small>Resumo geral</small><div class="amount">R$ 0,00</div><p style="margin:5px 0 0;font-size:12px">Os valores aparecerão aqui conforme você cadastrar seus lançamentos.</p></section>
 <div class="section-title">Escolha uma área</div><section class="tiles">
 <button class="tile" data-area="Uber"><span class="emoji">🚘</span><strong>Uber</strong><small>Ganhos, horas e quilômetros</small></button>
-<button class="tile" data-area="Veículo"><span class="emoji">🔧</span><strong>Veículo</strong><small>Combustível e manutenção</small></button>
-<button class="tile" data-area="Pessoal"><span class="emoji">👤</span><strong>Pessoal</strong><small>Receitas e despesas pessoais</small></button>
-<button class="tile" data-area="Casa"><span class="emoji">🏠</span><strong>Casa</strong><small>Contas e gastos domésticos</small></button>
+<button class="tile" data-area="daily"><span class="emoji">🧾</span><strong>Gastos Diários</strong><small>Despesas pessoais e do trabalho</small></button>
+<button class="tile" data-area="payables"><span class="emoji">📅</span><strong>Contas a Pagar</strong><small>Vencimentos e pagamentos</small></button>
 <button class="tile" data-area="Cartões"><span class="emoji">💳</span><strong>Cartões</strong><small>Faturas, compras e parcelas</small></button>
-<button class="tile" data-area="Resumo geral"><span class="emoji">📊</span><strong>Resumo geral</strong><small>Visão consolidada das áreas</small></button>
-</section>
+<button class="tile" data-area="summary"><span class="emoji">📊</span><strong>Resumo Geral</strong><small>Visão consolidada das finanças</small></button>
+</section></div>
   <section id="uberScreen" style="display:none;padding:16px">
   <button id="backUber">← Voltar ao painel</button>
 
@@ -162,8 +161,7 @@ style="width:100%;padding:14px;margin-top:10px;background:#176b3a;color:white;bo
   <select id="expenseCategory" style="width:100%;padding:14px;border-radius:12px">
     <option value="Abastecimento">Abastecimento</option>
     <option value="Alimentação">Alimentação</option>
-    <option value="Borracharia">Borracharia</option>
-    <option value="Reparo rápido">Reparo rápido</option>
+    <option value="Reparos emergenciais">Reparos emergenciais</option>
     <option value="Outro custo operacional">Outro custo operacional</option>
   </select>
   <label for="expenseDescription">Descrição (opcional)</label>
@@ -189,6 +187,7 @@ style="width:100%;padding:14px;margin-top:10px;background:#176b3a;color:white;bo
   <h3>Histórico de jornadas</h3>
   <div id="uberHistory">Nenhuma jornada cadastrada.</div>
 </section>
+<section id="financeScreen" style="display:none;padding:16px"></section>
 <div class="foot">EdGastos • Primeira versão em construção</div></div></main>
 
 <script>
