@@ -8,6 +8,7 @@ on:
   push:
     branches:
       - integracao-firestore-uber
+      - feature/estrutura-financeira-principal
 
 jobs:
   validar:
