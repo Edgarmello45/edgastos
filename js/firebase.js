@@ -16,6 +16,7 @@ import {
   collection,
   addDoc,
   getDocs,
+  getDoc,
   doc,
   setDoc,
   serverTimestamp
@@ -58,6 +59,7 @@ export {
   collection,
   addDoc,
   getDocs,
+  getDoc,
   doc,
   setDoc,
   serverTimestamp
