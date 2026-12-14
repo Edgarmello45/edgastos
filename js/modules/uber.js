@@ -193,14 +193,28 @@ export function initializeUber() {
   }
 
   async function migrateLegacyHistory(user) {
-    if (localStorage.getItem(legacyMigrationKey) === "true") return;
+    let legacyHistory;
 
-    const legacyHistory = JSON.parse(
-      localStorage.getItem(legacyHistoryKey) || "[]"
-    );
+    try {
+      if (localStorage.getItem(legacyMigrationKey) === "true") return;
+
+      legacyHistory = JSON.parse(
+        localStorage.getItem(legacyHistoryKey) || "[]"
+      );
+    } catch (error) {
+      console.warn(
+        "Não foi possível ler o histórico antigo do navegador. Os dados locais foram preservados:",
+        error
+      );
+      return;
+    }
 
     if (!Array.isArray(legacyHistory) || legacyHistory.length === 0) {
-      localStorage.setItem(legacyMigrationKey, "true");
+      try {
+        localStorage.setItem(legacyMigrationKey, "true");
+      } catch (error) {
+        console.warn("Não foi possível registrar a migração local:", error);
+      }
       return;
     }
 
@@ -216,8 +230,15 @@ export function initializeUber() {
       });
     }
 
-    localStorage.setItem(legacyMigrationKey, "true");
-    localStorage.removeItem(legacyHistoryKey);
+    try {
+      localStorage.setItem(legacyMigrationKey, "true");
+      localStorage.removeItem(legacyHistoryKey);
+    } catch (error) {
+      console.warn(
+        "O histórico foi migrado, mas a limpeza do armazenamento local não foi concluída:",
+        error
+      );
+    }
   }
 
   async function loadUberHistory() {
