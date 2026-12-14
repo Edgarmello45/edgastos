@@ -29,6 +29,10 @@ export function initializeUber() {
     return "edgastos_uber_draft_" + user.uid;
   }
 
+  function savedFlagKey(user) {
+    return "edgastos_uber_saved_" + user.uid;
+  }
+
   function saveDraft() {
     const user = auth?.currentUser;
     if (!user) return;
@@ -80,6 +84,7 @@ export function initializeUber() {
       sessionStorage.removeItem("edgastos_uber_start_ts_" + user.uid);
       sessionStorage.removeItem("edgastos_uber_end_ts_" + user.uid);
       sessionStorage.removeItem(draftKey(user));
+      sessionStorage.removeItem(savedFlagKey(user));
     } catch (error) {
       console.warn("Não foi possível limpar os horários temporários:", error);
     }
@@ -538,6 +543,7 @@ export function initializeUber() {
 
       if (existingJourney.exists()) {
         savedJourneyId = journeyId;
+        try { sessionStorage.setItem(savedFlagKey(user), "true"); } catch (error) {}
         alert("Esta jornada já consta no banco de dados. Não foi criado outro registro.");
         await loadUberHistory();
         document.getElementById("newJourney").hidden = false;
@@ -546,6 +552,7 @@ export function initializeUber() {
 
       await setDoc(journeyRef, record);
       savedJourneyId = journeyId;
+      try { sessionStorage.setItem(savedFlagKey(user), "true"); } catch (error) {}
       alert("Jornada salva com sucesso no banco de dados!");
       await loadUberHistory();
       document.getElementById("newJourney").hidden = false;
@@ -585,6 +592,12 @@ export function initializeUber() {
       restoreDraft(auth?.currentUser);
       restoreJourneyTimes(auth?.currentUser);
       setTodayIfEmpty();
+      if (auth?.currentUser) {
+        try {
+          document.getElementById("newJourney").hidden =
+            sessionStorage.getItem(savedFlagKey(auth.currentUser)) !== "true";
+        } catch (error) {}
+      }
       updateUberReport();
       uberScreen.style.display = "block";
       loadUberHistory();
