@@ -156,15 +156,35 @@ style="width:100%;padding:14px;margin-top:10px;background:#176b3a;color:white;bo
   <label>Ganhos Particular (R$)</label>
   <input type="number" id="gainPrivate" min="0" step="0.01">
 
-  <h3>Resumo automático</h3>
+  <h3>4. Gastos da jornada</h3>
+  <p>Registre os custos ocorridos durante o trabalho. Você pode adicionar mais de um gasto.</p>
+  <label for="expenseCategory">Tipo de gasto</label>
+  <select id="expenseCategory" style="width:100%;padding:14px;border-radius:12px">
+    <option value="Abastecimento">Abastecimento</option>
+    <option value="Alimentação">Alimentação</option>
+    <option value="Borracharia">Borracharia</option>
+    <option value="Reparo rápido">Reparo rápido</option>
+    <option value="Outro custo operacional">Outro custo operacional</option>
+  </select>
+  <label for="expenseDescription">Descrição (opcional)</label>
+  <input id="expenseDescription" type="text" maxlength="100" placeholder="Ex.: pneu furado, almoço...">
+  <label for="expenseAmount">Valor do gasto (R$)</label>
+  <input id="expenseAmount" type="number" min="0" step="0.01" placeholder="0,00">
+  <button type="button" id="addExpense" style="width:100%;padding:12px;margin-top:10px">＋ Adicionar gasto</button>
+  <div id="expenseList" style="margin-top:10px">Nenhum gasto lançado nesta jornada.</div>
+
+  <h3>5. Resumo automático</h3>
 
   <p>Ganho bruto: <strong id="grossTotal">R$ 0,00</strong></p>
   <p>Quilômetros rodados: <strong id="kmTotal">0 km</strong></p>
   <p>Horas trabalhadas: <strong id="hoursTotal">0 h</strong></p>
   <p>Ganho por km: <strong id="perKm">R$ 0,00</strong></p>
   <p>Ganho por hora: <strong id="perHour">R$ 0,00</strong></p>
+  <p>Total de gastos: <strong id="expenseTotal">R$ 0,00</strong></p>
+  <p>Resultado líquido: <strong id="netTotal">R$ 0,00</strong></p>
 
   <button id="saveUber">Salvar jornada</button>
+  <button id="newJourney" type="button" hidden style="width:100%;padding:12px;margin-top:10px">＋ Iniciar nova jornada</button>
 
   <h3>Histórico de jornadas</h3>
   <div id="uberHistory">Nenhuma jornada cadastrada.</div>
