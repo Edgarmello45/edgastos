@@ -6,8 +6,7 @@ import {
   collection,
   getDocs,
   doc,
-  getDoc,
-  setDoc,
+  runTransaction,
   serverTimestamp
 } from "../firebase.js";
 
@@ -539,9 +538,18 @@ export function initializeUber() {
 
     try {
       const journeyRef = doc(db, historyCollection, journeyId);
-      const existingJourney = await getDoc(journeyRef);
+      let alreadyExists = false;
 
-      if (existingJourney.exists()) {
+      await runTransaction(db, async transaction => {
+        const existingJourney = await transaction.get(journeyRef);
+        if (existingJourney.exists()) {
+          alreadyExists = true;
+          return;
+        }
+        transaction.set(journeyRef, record);
+      });
+
+      if (alreadyExists) {
         savedJourneyId = journeyId;
         try { sessionStorage.setItem(savedFlagKey(user), "true"); } catch (error) {}
         alert("Esta jornada já consta no banco de dados. Não foi criado outro registro.");
@@ -550,7 +558,6 @@ export function initializeUber() {
         return;
       }
 
-      await setDoc(journeyRef, record);
       savedJourneyId = journeyId;
       try { sessionStorage.setItem(savedFlagKey(user), "true"); } catch (error) {}
       alert("Jornada salva com sucesso no banco de dados!");
