@@ -2,9 +2,9 @@ import {
   auth,
   db,
   collection,
-  addDoc,
   getDocs,
   doc,
+  getDoc,
   setDoc,
   serverTimestamp
 } from "../firebase.js";
@@ -17,6 +17,32 @@ export function initializeUber() {
   const legacyMigrationKey = "edgastos_uber_migrated_v1";
 
   let cloudHistory = [];
+  let activeJourneyId = null;
+  let savedJourneyId = null;
+
+  function createJourneyId(user) {
+    const id = typeof crypto !== "undefined" && crypto.randomUUID
+      ? crypto.randomUUID()
+      : user.uid + "_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+    activeJourneyId = id;
+    try {
+      sessionStorage.setItem("edgastos_uber_active_" + user.uid, id);
+    } catch (error) {
+      console.warn("Não foi possível manter o identificador da jornada nesta sessão:", error);
+    }
+    savedJourneyId = null;
+    return id;
+  }
+
+  function getJourneyId(user) {
+    if (activeJourneyId) return activeJourneyId;
+    try {
+      activeJourneyId = sessionStorage.getItem("edgastos_uber_active_" + user.uid);
+    } catch (error) {
+      console.warn("Não foi possível recuperar o identificador da jornada:", error);
+    }
+    return activeJourneyId || createJourneyId(user);
+  }
 
   function configureTimePicker(prefix) {
     const hourSelect = document.getElementById(prefix + "Hour");
@@ -78,6 +104,13 @@ export function initializeUber() {
       return;
     }
 
+    const user = auth?.currentUser;
+    if (!user) {
+      alert("Entre na sua conta antes de iniciar uma jornada.");
+      return;
+    }
+
+    createJourneyId(user);
     setTodayIfEmpty();
     setCurrentTime("uberStart");
     alert("Jornada iniciada!");
@@ -316,6 +349,13 @@ export function initializeUber() {
       return;
     }
 
+    const journeyId = getJourneyId(user);
+
+    if (savedJourneyId === journeyId) {
+      alert("Esta jornada já foi salva. Inicie uma nova jornada para registrar outro trabalho.");
+      return;
+    }
+
     const record = {
       date,
       start,
@@ -338,7 +378,18 @@ export function initializeUber() {
     saveButton.textContent = "Salvando...";
 
     try {
-      await addDoc(collection(db, historyCollection), record);
+      const journeyRef = doc(db, historyCollection, journeyId);
+      const existingJourney = await getDoc(journeyRef);
+
+      if (existingJourney.exists()) {
+        savedJourneyId = journeyId;
+        alert("Esta jornada já consta no banco de dados. Não foi criado outro registro.");
+        await loadUberHistory();
+        return;
+      }
+
+      await setDoc(journeyRef, record);
+      savedJourneyId = journeyId;
       alert("Jornada salva com sucesso no banco de dados!");
       await loadUberHistory();
     } catch (error) {
