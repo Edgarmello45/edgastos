@@ -13,8 +13,12 @@ import {
 
 import {
   getFirestore,
+  query,
+  where,
   runTransaction,
   collection,
+  query,
+  where,
   addDoc,
   updateDoc,
   deleteDoc,
