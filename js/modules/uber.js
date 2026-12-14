@@ -1,3 +1,5 @@
+import { calculateDurationMinutes, calculateExpenseTotal, calculateNet } from "./uber-calculations.js";
+
 import {
   auth,
   db,
@@ -19,6 +21,9 @@ export function initializeUber() {
   let cloudHistory = [];
   let activeJourneyId = null;
   let savedJourneyId = null;
+  let journeyStartTimestamp = null;
+  let journeyEndTimestamp = null;
+  let expenses = [];
 
   function createJourneyId(user) {
     const id = typeof crypto !== "undefined" && crypto.randomUUID
@@ -31,10 +36,41 @@ export function initializeUber() {
       console.warn("Não foi possível manter o identificador da jornada nesta sessão:", error);
     }
     savedJourneyId = null;
+    journeyStartTimestamp = null;
+    journeyEndTimestamp = null;
+    try {
+      sessionStorage.removeItem("edgastos_uber_start_ts_" + user.uid);
+      sessionStorage.removeItem("edgastos_uber_end_ts_" + user.uid);
+    } catch (error) {
+      console.warn("Não foi possível limpar os horários temporários:", error);
+    }
     return id;
   }
 
+  function restoreJourneyTimes(user) {
+    if (!user) return;
+    try {
+      const startValue = sessionStorage.getItem("edgastos_uber_start_ts_" + user.uid);
+      const endValue = sessionStorage.getItem("edgastos_uber_end_ts_" + user.uid);
+      journeyStartTimestamp = startValue ? Number(startValue) : null;
+      journeyEndTimestamp = endValue ? Number(endValue) : null;
+      if (journeyStartTimestamp) restoreTimePicker("uberStart", new Date(journeyStartTimestamp));
+      if (journeyEndTimestamp) restoreTimePicker("uberEnd", new Date(journeyEndTimestamp));
+    } catch (error) {
+      console.warn("Não foi possível recuperar os horários da jornada:", error);
+    }
+  }
+
+  function restoreTimePicker(prefix, date) {
+    const hour = String(date.getHours()).padStart(2, "0");
+    const minute = String(date.getMinutes()).padStart(2, "0");
+    document.getElementById(prefix + "Hour").value = hour;
+    document.getElementById(prefix + "Minute").value = minute;
+    document.getElementById(prefix).value = hour + ":" + minute;
+  }
+
   function getJourneyId(user) {
+    restoreJourneyTimes(user);
     if (activeJourneyId) return activeJourneyId;
     try {
       activeJourneyId = sessionStorage.getItem("edgastos_uber_active_" + user.uid);
@@ -87,6 +123,22 @@ export function initializeUber() {
 
   function setCurrentTime(prefix) {
     const now = new Date();
+    const timestamp = now.getTime();
+    const user = auth?.currentUser;
+    if (prefix === "uberStart") {
+      journeyStartTimestamp = timestamp;
+      journeyEndTimestamp = null;
+    } else {
+      journeyEndTimestamp = timestamp;
+    }
+    try {
+      if (user) sessionStorage.setItem(
+        prefix === "uberStart" ? "edgastos_uber_start_ts_" + user.uid : "edgastos_uber_end_ts_" + user.uid,
+        String(timestamp)
+      );
+    } catch (error) {
+      console.warn("Não foi possível guardar o horário exato da jornada:", error);
+    }
     const hour = String(now.getHours()).padStart(2, "0");
     const minute = String(now.getMinutes()).padStart(2, "0");
 
@@ -152,22 +204,24 @@ export function initializeUber() {
     const km = Math.max(0, kmEnd - kmStart);
     const start = document.getElementById("uberStart").value;
     const end = document.getElementById("uberEnd").value;
-    let minutes = 0;
-
-    if (start && end) {
-      const [startHour, startMinute] = start.split(":").map(Number);
-      const [endHour, endMinute] = end.split(":").map(Number);
-      minutes = (endHour * 60 + endMinute) - (startHour * 60 + startMinute);
-      if (minutes < 0) minutes += 1440;
-    }
-
+    const minutes = calculateDurationMinutes(
+      start,
+      end,
+      journeyStartTimestamp,
+      journeyEndTimestamp
+    );
     const hours = minutes / 60;
+    const expenseTotal = calculateExpenseTotal(expenses);
+    const net = calculateNet(gross, expenses);
 
     return {
       uber,
       nineNine,
       particular,
       gross,
+      expenseTotal,
+      net,
+      expenses,
       km,
       minutes,
       hours,
@@ -186,7 +240,51 @@ export function initializeUber() {
       (metrics.minutes % 60) + " min";
     document.getElementById("perKm").textContent = money(metrics.perKm);
     document.getElementById("perHour").textContent = money(metrics.perHour);
+    document.getElementById("expenseTotal").textContent = money(metrics.expenseTotal);
+    document.getElementById("netTotal").textContent = money(metrics.net);
+    renderExpenseList();
   }
+
+  function renderExpenseList() {
+    const list = document.getElementById("expenseList");
+    if (!list) return;
+    list.innerHTML = "";
+    if (expenses.length === 0) {
+      list.textContent = "Nenhum gasto lançado nesta jornada.";
+      return;
+    }
+    expenses.forEach((item, index) => {
+      const row = document.createElement("div");
+      row.style.cssText = "display:flex;justify-content:space-between;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #304737";
+      const description = document.createElement("span");
+      description.textContent = item.category + (item.description ? " • " + item.description : "") + " — " + money(item.amount);
+      const remove = document.createElement("button");
+      remove.type = "button";
+      remove.textContent = "Remover";
+      remove.setAttribute("aria-label", "Remover gasto " + item.category);
+      remove.onclick = () => {
+        expenses.splice(index, 1);
+        updateUberReport();
+      };
+      row.append(description, remove);
+      list.appendChild(row);
+    });
+  }
+
+  document.getElementById("addExpense").onclick = () => {
+    const category = document.getElementById("expenseCategory").value;
+    const description = document.getElementById("expenseDescription").value.trim();
+    const amountField = document.getElementById("expenseAmount");
+    const amount = Number(amountField.value);
+    if (!Number.isFinite(amount) || amount <= 0) {
+      alert("Informe um valor de gasto maior que zero.");
+      return;
+    }
+    expenses.push({ category, description, amount });
+    amountField.value = "";
+    document.getElementById("expenseDescription").value = "";
+    updateUberReport();
+  };
 
   function renderUberHistory() {
     historyArea.innerHTML = "";
@@ -213,14 +311,21 @@ export function initializeUber() {
         const details = document.createElement("p");
         details.textContent =
           "Bruto: " + money(item.gross) +
+          " | Gastos: " + money(item.totalExpenses || 0) +
+          " | Líquido: " + money(item.net ?? item.gross) +
           " | Distância: " + item.km + " km";
 
-        const averages = document.createElement("p");
+        const expenseDetails = document.createElement("p");
+      expenseDetails.textContent = Array.isArray(item.expenses) && item.expenses.length
+        ? "Despesas: " + item.expenses.map(expense => expense.category + ": " + money(expense.amount)).join(" • ")
+        : "Sem despesas registradas.";
+
+      const averages = document.createElement("p");
         averages.textContent =
           "Por km: " + money(item.perKm) +
           " | Por hora: " + money(item.perHour);
 
-        card.append(title, details, averages);
+        card.append(title, details, expenseDetails, averages);
         historyArea.appendChild(card);
       });
   }
@@ -344,7 +449,7 @@ export function initializeUber() {
 
     const metrics = getUberMetrics();
 
-    if (metrics.minutes === 0) {
+    if (metrics.minutes <= 0) {
       alert("Confira os horários da jornada.");
       return;
     }
@@ -367,6 +472,9 @@ export function initializeUber() {
       nineNine: metrics.nineNine,
       particular: metrics.particular,
       gross: metrics.gross,
+      expenses: expenses.map(item => ({ ...item })),
+      totalExpenses: metrics.expenseTotal,
+      net: metrics.net,
       minutes: metrics.minutes,
       perKm: metrics.perKm,
       perHour: metrics.perHour,
@@ -392,6 +500,7 @@ export function initializeUber() {
       savedJourneyId = journeyId;
       alert("Jornada salva com sucesso no banco de dados!");
       await loadUberHistory();
+      document.getElementById("newJourney").hidden = false;
     } catch (error) {
       console.error("Erro ao salvar jornada no Firestore:", error);
       alert("Não foi possível salvar a jornada na nuvem. Seus dados não foram confirmados; tente novamente quando a conexão estiver estável.");
@@ -401,11 +510,30 @@ export function initializeUber() {
     }
   };
 
+  document.getElementById("newJourney").onclick = () => {
+    const user = auth?.currentUser;
+    if (user) createJourneyId(user);
+    ["uberStart", "uberEnd", "uberKmStart", "uberKmEnd", "gainUber", "gain99", "gainPrivate"].forEach(id => {
+      const field = document.getElementById(id);
+      if (field) field.value = "";
+    });
+    ["uberStart", "uberEnd"].forEach(prefix => {
+      document.getElementById(prefix + "Hour").value = "";
+      document.getElementById(prefix + "Minute").value = "";
+    });
+    journeyStartTimestamp = null;
+    journeyEndTimestamp = null;
+    expenses = [];
+    document.getElementById("newJourney").hidden = true;
+    updateUberReport();
+  };
+
   updateUberReport();
   renderUberHistory();
 
   return {
     show() {
+      restoreJourneyTimes(auth?.currentUser);
       setTodayIfEmpty();
       uberScreen.style.display = "block";
       loadUberHistory();
