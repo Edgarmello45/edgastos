@@ -15,6 +15,7 @@ const appScreen = document.getElementById("app");
 const err = document.getElementById("loginError");
 
 const uber = initializeUber();
+window.__edgastosStage?.("Módulo Uber inicializado; configurando autenticação e botões.");
 
 if (configured) {
   onAuthStateChanged(auth, user => {
@@ -90,3 +91,5 @@ document.getElementById("backUber").onclick = () => {
   uber.hide();
   mainParts.forEach(el => el.style.display = "");
 };
+
+window.__edgastosMarkReady?.();
