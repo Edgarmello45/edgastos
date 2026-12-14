@@ -171,6 +171,51 @@ style="width:100%;padding:14px;margin-top:10px;background:#176b3a;color:white;bo
 </section>
 <div class="foot">EdGastos • Primeira versão em construção</div></div></main>
 
+<script>
+(function () {
+  let lastStage = "Página HTML carregada; aguardando os módulos JavaScript.";
+  let timer;
+  function showDiagnostic(title, detail) {
+    let panel = document.getElementById("edgastosDiagnostic");
+    if (!panel) {
+      panel = document.createElement("section");
+      panel.id = "edgastosDiagnostic";
+      panel.style.cssText = "position:fixed;z-index:99999;left:10px;right:10px;bottom:10px;max-height:45vh;overflow:auto;background:#fff4e5;color:#512b00;border:2px solid #c47b16;border-radius:12px;padding:14px;font:14px/1.45 system-ui;box-shadow:0 4px 18px #0004";
+      document.body.appendChild(panel);
+    }
+    const heading = document.createElement("strong");
+    heading.textContent = title;
+    const stage = document.createElement("p");
+    stage.textContent = "Última etapa: " + lastStage;
+    const message = document.createElement("pre");
+    message.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0";
+    message.textContent = detail || "Sem detalhes adicionais fornecidos pelo navegador.";
+    const note = document.createElement("p");
+    note.textContent = "Este diagnóstico é temporário e serve apenas para localizar a falha. Não envie sua senha.";
+    panel.replaceChildren(heading, stage, message, note);
+  }
+  window.__edgastosStage = function (stage) {
+    lastStage = stage;
+  };
+  window.addEventListener("error", function (event) {
+    const detail = event.message
+      ? event.message + (event.filename ? "\nArquivo: " + event.filename : "") + (event.lineno ? "\nLinha: " + event.lineno : "")
+      : "Falha ao carregar um arquivo: " + ((event.target && (event.target.src || event.target.href)) || "recurso não identificado");
+    showDiagnostic("O EdGastos encontrou um erro ao iniciar.", detail);
+  }, true);
+  window.addEventListener("unhandledrejection", function (event) {
+    const reason = event.reason;
+    showDiagnostic("Uma operação do EdGastos falhou.", reason && (reason.message || String(reason)));
+  });
+  timer = window.setTimeout(function () {
+    showDiagnostic("O aplicativo não confirmou a inicialização.", "O navegador não recebeu a confirmação de que os módulos do EdGastos foram carregados. Isso pode indicar falha ao baixar ou executar um arquivo JavaScript.");
+  }, 12000);
+  window.__edgastosMarkReady = function () {
+    window.clearTimeout(timer);
+    lastStage = "Aplicativo inicializado; eventos de login e navegação configurados.";
+  };
+})();
+</script>
 <script type="module" src="./js/app.js"></script>
 
 </body></html>
