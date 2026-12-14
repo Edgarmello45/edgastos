@@ -94,3 +94,4 @@ document.getElementById("backUber").onclick = () => {
   dashboard.style.display = "";
 };
 
+window.__edgastosMarkReady?.();
