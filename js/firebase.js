@@ -11,6 +11,16 @@ import {
   sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
 
+import {
+  getFirestore,
+  collection,
+  addDoc,
+  getDocs,
+  doc,
+  setDoc,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
+
 export const firebaseConfig = {
   apiKey: "AIzaSyArVUSDoykJWeHN5J9qhbFMawLomAWLJdA",
   authDomain: "edgastos-cd138.firebaseapp.com",
@@ -26,10 +36,12 @@ export const configured = Object.values(firebaseConfig).every(
 
 export let auth = null;
 export let googleProvider = null;
+export let db = null;
 
 if (configured) {
   const firebaseApp = initializeApp(firebaseConfig);
   auth = getAuth(firebaseApp);
+  db = getFirestore(firebaseApp);
   googleProvider = new GoogleAuthProvider();
   googleProvider.setCustomParameters({
     prompt: "select_account"
@@ -42,6 +54,11 @@ export {
   onAuthStateChanged,
   signOut,
   signInWithRedirect,
-  sendPasswordResetEmail
+  sendPasswordResetEmail,
+  collection,
+  addDoc,
+  getDocs,
+  doc,
+  setDoc,
+  serverTimestamp
 };
-
