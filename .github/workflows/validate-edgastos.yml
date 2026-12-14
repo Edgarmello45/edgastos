@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - main
+      - integracao-firestore-uber
   push:
     branches:
       - integracao-firestore-uber
