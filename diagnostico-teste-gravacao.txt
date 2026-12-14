@@ -1,0 +1,2 @@
+Teste temporario de permissao de gravacao do EdGastos.
+Criado em branch isolada; nao altera a versao publicada.
