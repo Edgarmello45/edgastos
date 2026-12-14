@@ -6,6 +6,7 @@ import {
   collection,
   getDocs,
   doc,
+  setDoc,
   runTransaction,
   serverTimestamp
 } from "../firebase.js";
@@ -57,8 +58,18 @@ export function initializeUber() {
       const raw = sessionStorage.getItem(draftKey(user));
       if (!raw) return;
       const draft = JSON.parse(raw);
-      ["uberDate", "uberKmStart", "uberKmEnd", "gainUber", "gain99", "gainPrivate"].forEach(id => {
-        if (draft[id] !== undefined) document.getElementById(id).value = draft[id];
+      const draftFields = {
+        uberDate: "date",
+        uberKmStart: "uberKmStart",
+        uberKmEnd: "uberKmEnd",
+        gainUber: "gainUber",
+        gain99: "gain99",
+        gainPrivate: "gainPrivate"
+      };
+      Object.entries(draftFields).forEach(([elementId, draftKey]) => {
+        if (draft[draftKey] !== undefined) {
+          document.getElementById(elementId).value = draft[draftKey];
+        }
       });
       expenses = Array.isArray(draft.expenses) ? draft.expenses : [];
     } catch (error) {
