@@ -1,4 +1,4 @@
-import { auth, db, collection, getDocs, addDoc, doc, updateDoc, deleteDoc, serverTimestamp } from "../firebase.js";
+import { auth, db, collection, query, where, getDocs, addDoc, doc, updateDoc, deleteDoc, serverTimestamp } from "../firebase.js";
 
 export function initializeFinance() {
   const root = document.getElementById("financeScreen");
@@ -27,14 +27,18 @@ export function initializeFinance() {
   async function load() {
     if(!user() || !db) return;
     const uid=user().uid;
+    const ownRecords = name => getDocs(query(
+      collection(db,name),
+      where("createdBy","==",uid)
+    ));
     const [p,a,j]=await Promise.all([
-      getDocs(collection(db,"gastos_pessoais")),
-      getDocs(collection(db,"contas_pagar")),
-      getDocs(collection(db,"uber_jornadas"))
+      ownRecords("gastos_pessoais"),
+      ownRecords("contas_pagar"),
+      ownRecords("uber_jornadas")
     ]);
-    personal=p.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.createdBy===uid);
-    payables=a.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.createdBy===uid);
-    journeys=j.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.createdBy===uid);
+    personal=p.docs.map(d=>({id:d.id,...d.data()}));
+    payables=a.docs.map(d=>({id:d.id,...d.data()}));
+    journeys=j.docs.map(d=>({id:d.id,...d.data()}));
   }
   function nav() {
     const nav=el("div",undefined,"finance-nav");
