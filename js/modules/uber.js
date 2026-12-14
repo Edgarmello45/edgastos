@@ -25,6 +25,44 @@ export function initializeUber() {
   let journeyEndTimestamp = null;
   let expenses = [];
 
+  function draftKey(user) {
+    return "edgastos_uber_draft_" + user.uid;
+  }
+
+  function saveDraft() {
+    const user = auth?.currentUser;
+    if (!user) return;
+    const draft = {
+      date: document.getElementById("uberDate").value,
+      uberKmStart: document.getElementById("uberKmStart").value,
+      uberKmEnd: document.getElementById("uberKmEnd").value,
+      gainUber: document.getElementById("gainUber").value,
+      gain99: document.getElementById("gain99").value,
+      gainPrivate: document.getElementById("gainPrivate").value,
+      expenses
+    };
+    try {
+      sessionStorage.setItem(draftKey(user), JSON.stringify(draft));
+    } catch (error) {
+      console.warn("Não foi possível guardar o rascunho da jornada:", error);
+    }
+  }
+
+  function restoreDraft(user) {
+    if (!user) return;
+    try {
+      const raw = sessionStorage.getItem(draftKey(user));
+      if (!raw) return;
+      const draft = JSON.parse(raw);
+      ["uberDate", "uberKmStart", "uberKmEnd", "gainUber", "gain99", "gainPrivate"].forEach(id => {
+        if (draft[id] !== undefined) document.getElementById(id).value = draft[id];
+      });
+      expenses = Array.isArray(draft.expenses) ? draft.expenses : [];
+    } catch (error) {
+      console.warn("Não foi possível recuperar o rascunho da jornada:", error);
+    }
+  }
+
   function createJourneyId(user) {
     const id = typeof crypto !== "undefined" && crypto.randomUUID
       ? crypto.randomUUID()
@@ -41,6 +79,7 @@ export function initializeUber() {
     try {
       sessionStorage.removeItem("edgastos_uber_start_ts_" + user.uid);
       sessionStorage.removeItem("edgastos_uber_end_ts_" + user.uid);
+      sessionStorage.removeItem(draftKey(user));
     } catch (error) {
       console.warn("Não foi possível limpar os horários temporários:", error);
     }
@@ -264,6 +303,7 @@ export function initializeUber() {
       remove.setAttribute("aria-label", "Remover gasto " + item.category);
       remove.onclick = () => {
         expenses.splice(index, 1);
+        saveDraft();
         updateUberReport();
       };
       row.append(description, remove);
@@ -281,6 +321,7 @@ export function initializeUber() {
       return;
     }
     expenses.push({ category, description, amount });
+    saveDraft();
     amountField.value = "";
     document.getElementById("expenseDescription").value = "";
     updateUberReport();
@@ -411,11 +452,17 @@ export function initializeUber() {
     "gain99",
     "gainPrivate"
   ].forEach(id => {
-    document.getElementById(id).addEventListener("input", updateUberReport);
+    document.getElementById(id).addEventListener("input", () => {
+      saveDraft();
+      updateUberReport();
+    });
   });
 
   ["uberStart", "uberEnd"].forEach(id => {
-    document.getElementById(id).addEventListener("change", updateUberReport);
+    document.getElementById(id).addEventListener("change", () => {
+      saveDraft();
+      updateUberReport();
+    });
   });
 
   document.getElementById("saveUber").onclick = async () => {
@@ -493,6 +540,7 @@ export function initializeUber() {
         savedJourneyId = journeyId;
         alert("Esta jornada já consta no banco de dados. Não foi criado outro registro.");
         await loadUberHistory();
+        document.getElementById("newJourney").hidden = false;
         return;
       }
 
@@ -524,6 +572,7 @@ export function initializeUber() {
     journeyStartTimestamp = null;
     journeyEndTimestamp = null;
     expenses = [];
+    saveDraft();
     document.getElementById("newJourney").hidden = true;
     updateUberReport();
   };
@@ -533,8 +582,10 @@ export function initializeUber() {
 
   return {
     show() {
+      restoreDraft(auth?.currentUser);
       restoreJourneyTimes(auth?.currentUser);
       setTodayIfEmpty();
+      updateUberReport();
       uberScreen.style.display = "block";
       loadUberHistory();
     },
