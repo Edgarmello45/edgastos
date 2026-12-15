@@ -1,4 +1,3 @@
-
 import {
   auth,
   configured,
@@ -11,28 +10,71 @@ import {
 import { initializeUber } from "./modules/uber.js";
 import { initializeFinance } from "./modules/finance.js";
 
+const splash = document.getElementById("splash");
 const login = document.getElementById("login");
 const appScreen = document.getElementById("app");
 const err = document.getElementById("loginError");
 
 const uber = initializeUber();
 const finance = initializeFinance();
-window.__edgastosStage?.("Módulo Uber inicializado; configurando autenticação e botões.");
+window.__edgastosStage?.("Módulos carregados; preparando a abertura e a autenticação.");
+
+login.style.display = "none";
+appScreen.style.display = "none";
+
+let splashFinished = false;
+let authResolved = false;
+let currentUser = null;
+
+function showCorrectScreen() {
+  if (!splashFinished) return;
+  login.style.display = currentUser ? "none" : "flex";
+  appScreen.style.display = currentUser ? "block" : "none";
+  if (!currentUser) {
+    uber.hide();
+    finance.hide();
+  }
+}
+
+function finishSplash() {
+  if (splashFinished) return;
+  splashFinished = true;
+  if (splash) {
+    splash.classList.add("is-leaving");
+    window.setTimeout(() => {
+      splash.hidden = true;
+      showCorrectScreen();
+    }, 420);
+  } else {
+    showCorrectScreen();
+  }
+}
 
 if (configured) {
   onAuthStateChanged(auth, user => {
-    login.style.display = user ? "none" : "flex";
-    appScreen.style.display = user ? "block" : "none";
-
-    if (!user) {
-      uber.hide();
-      finance.hide();
-    }
+    authResolved = true;
+    currentUser = user;
+    showCorrectScreen();
   });
+
+  // Duração normal da abertura; limite de segurança caso a sessão demore a responder.
+  window.setTimeout(() => {
+    if (!authResolved && err) {
+      err.textContent = "A conexão está demorando. Você pode tentar entrar novamente.";
+    }
+    finishSplash();
+  }, 2800);
+  window.setTimeout(() => {
+    if (!authResolved) {
+      currentUser = null;
+      finishSplash();
+    }
+  }, 5500);
 } else {
-  login.style.display = "flex";
-  appScreen.style.display = "none";
-  err.textContent = "O Firebase ainda precisa ser configurado.";
+  window.setTimeout(() => {
+    err.textContent = "O Firebase ainda precisa ser configurado.";
+    finishSplash();
+  }, 2300);
 }
 
 const email = () => document.getElementById("email").value.trim();
