@@ -80,6 +80,15 @@ if (configured) {
 const email = () => document.getElementById("email").value.trim();
 const password = () => document.getElementById("password").value;
 
+const passwordInput = document.getElementById("password");
+const togglePassword = document.getElementById("togglePassword");
+togglePassword?.addEventListener("click", () => {
+  const reveal = passwordInput.type === "password";
+  passwordInput.type = reveal ? "text" : "password";
+  togglePassword.setAttribute("aria-pressed", String(reveal));
+  togglePassword.setAttribute("aria-label", reveal ? "Ocultar senha" : "Mostrar senha");
+});
+
 document.getElementById("loginBtn").onclick = async () => {
   err.textContent = "";
 
