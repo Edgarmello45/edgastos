@@ -156,21 +156,86 @@ style="width:100%;padding:14px;margin-top:10px;background:#176b3a;color:white;bo
   <label>Ganhos Particular (R$)</label>
   <input type="number" id="gainPrivate" min="0" step="0.01">
 
-  <h3>Resumo automático</h3>
+  <h3>4. Gastos da jornada</h3>
+  <p>Registre os custos ocorridos durante o trabalho. Você pode adicionar mais de um gasto.</p>
+  <label for="expenseCategory">Tipo de gasto</label>
+  <select id="expenseCategory" style="width:100%;padding:14px;border-radius:12px">
+    <option value="Abastecimento">Abastecimento</option>
+    <option value="Alimentação">Alimentação</option>
+    <option value="Borracharia">Borracharia</option>
+    <option value="Reparo rápido">Reparo rápido</option>
+    <option value="Outro custo operacional">Outro custo operacional</option>
+  </select>
+  <label for="expenseDescription">Descrição (opcional)</label>
+  <input id="expenseDescription" type="text" maxlength="100" placeholder="Ex.: pneu furado, almoço...">
+  <label for="expenseAmount">Valor do gasto (R$)</label>
+  <input id="expenseAmount" type="number" min="0" step="0.01" placeholder="0,00">
+  <button type="button" id="addExpense" style="width:100%;padding:12px;margin-top:10px">＋ Adicionar gasto</button>
+  <div id="expenseList" style="margin-top:10px">Nenhum gasto lançado nesta jornada.</div>
+
+  <h3>5. Resumo automático</h3>
 
   <p>Ganho bruto: <strong id="grossTotal">R$ 0,00</strong></p>
   <p>Quilômetros rodados: <strong id="kmTotal">0 km</strong></p>
   <p>Horas trabalhadas: <strong id="hoursTotal">0 h</strong></p>
   <p>Ganho por km: <strong id="perKm">R$ 0,00</strong></p>
   <p>Ganho por hora: <strong id="perHour">R$ 0,00</strong></p>
+  <p>Total de gastos: <strong id="expenseTotal">R$ 0,00</strong></p>
+  <p>Resultado líquido: <strong id="netTotal">R$ 0,00</strong></p>
 
   <button id="saveUber">Salvar jornada</button>
+  <button id="newJourney" type="button" hidden style="width:100%;padding:12px;margin-top:10px">＋ Iniciar nova jornada</button>
 
   <h3>Histórico de jornadas</h3>
   <div id="uberHistory">Nenhuma jornada cadastrada.</div>
 </section>
 <div class="foot">EdGastos • Primeira versão em construção</div></div></main>
 
+<script>
+(function () {
+  let lastStage = "Página HTML carregada; aguardando os módulos JavaScript.";
+  let timer;
+  function showDiagnostic(title, detail) {
+    let panel = document.getElementById("edgastosDiagnostic");
+    if (!panel) {
+      panel = document.createElement("section");
+      panel.id = "edgastosDiagnostic";
+      panel.style.cssText = "position:fixed;z-index:99999;left:10px;right:10px;bottom:10px;max-height:45vh;overflow:auto;background:#fff4e5;color:#512b00;border:2px solid #c47b16;border-radius:12px;padding:14px;font:14px/1.45 system-ui;box-shadow:0 4px 18px #0004";
+      document.body.appendChild(panel);
+    }
+    const heading = document.createElement("strong");
+    heading.textContent = title;
+    const stage = document.createElement("p");
+    stage.textContent = "Última etapa: " + lastStage;
+    const message = document.createElement("pre");
+    message.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0";
+    message.textContent = detail || "Sem detalhes adicionais fornecidos pelo navegador.";
+    const note = document.createElement("p");
+    note.textContent = "Este diagnóstico é temporário e serve apenas para localizar a falha. Não envie sua senha.";
+    panel.replaceChildren(heading, stage, message, note);
+  }
+  window.__edgastosStage = function (stage) {
+    lastStage = stage;
+  };
+  window.addEventListener("error", function (event) {
+    const detail = event.message
+      ? event.message + (event.filename ? "\nArquivo: " + event.filename : "") + (event.lineno ? "\nLinha: " + event.lineno : "")
+      : "Falha ao carregar um arquivo: " + ((event.target && (event.target.src || event.target.href)) || "recurso não identificado");
+    showDiagnostic("O EdGastos encontrou um erro ao iniciar.", detail);
+  }, true);
+  window.addEventListener("unhandledrejection", function (event) {
+    const reason = event.reason;
+    showDiagnostic("Uma operação do EdGastos falhou.", reason && (reason.message || String(reason)));
+  });
+  timer = window.setTimeout(function () {
+    showDiagnostic("O aplicativo não confirmou a inicialização.", "O navegador não recebeu a confirmação de que os módulos do EdGastos foram carregados. Isso pode indicar falha ao baixar ou executar um arquivo JavaScript.");
+  }, 12000);
+  window.__edgastosMarkReady = function () {
+    window.clearTimeout(timer);
+    lastStage = "Aplicativo inicializado; eventos de login e navegação configurados.";
+  };
+})();
+</script>
 <script type="module" src="./js/app.js"></script>
 
 </body></html>

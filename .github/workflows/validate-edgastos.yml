@@ -1,0 +1,25 @@
+name: Validacao tecnica do EdGastos
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - integracao-firestore-uber
+
+jobs:
+  validar:
+    name: Verificar sintaxe dos arquivos JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@v4
+      - name: Verificar JavaScript
+        run: |
+          node --version
+          node --input-type=module --check < js/firebase.js
+          node --input-type=module --check < js/app.js
+          node --input-type=module --check < js/modules/uber.js
+      - name: Executar testes de cálculos e despesas do Uber
+        run: node --test tests/uber-calculations.test.js
