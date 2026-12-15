@@ -9,12 +9,14 @@ import {
 } from "./firebase.js";
 
 import { initializeUber } from "./modules/uber.js";
+import { initializeFinance } from "./modules/finance.js";
 
 const login = document.getElementById("login");
 const appScreen = document.getElementById("app");
 const err = document.getElementById("loginError");
 
 const uber = initializeUber();
+const finance = initializeFinance();
 window.__edgastosStage?.("Módulo Uber inicializado; configurando autenticação e botões.");
 
 if (configured) {
@@ -24,6 +26,7 @@ if (configured) {
 
     if (!user) {
       uber.hide();
+      finance.hide();
     }
   });
 } else {
@@ -72,24 +75,23 @@ document.getElementById("registerBtn").onclick = async () => {
 
 document.getElementById("logoutBtn").onclick = () => signOut(auth);
 
-const mainParts = document.querySelectorAll(
-  "#app .wrap > .summary, #app .wrap > .section-title, #app .wrap > .tiles, #app .wrap > .foot"
-);
-
+const dashboard = document.getElementById("dashboard");
 document.querySelectorAll("[data-area]").forEach(button => {
   button.onclick = () => {
-    if (button.dataset.area === "Uber") {
-      mainParts.forEach(el => el.style.display = "none");
+    const area = button.dataset.area;
+    if (area === "Uber") {
+      dashboard.style.display = "none";
+      finance.hide();
       uber.show();
     } else {
-      alert("A área " + button.dataset.area + " será configurada em breve.");
+      uber.hide();
+      finance.show(area);
     }
   };
 });
-
 document.getElementById("backUber").onclick = () => {
   uber.hide();
-  mainParts.forEach(el => el.style.display = "");
+  dashboard.style.display = "";
 };
 
 window.__edgastosMarkReady?.();

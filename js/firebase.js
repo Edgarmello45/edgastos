@@ -15,14 +15,17 @@ import {
   getFirestore,
   runTransaction,
   collection,
+  query,
+  where,
   addDoc,
+  updateDoc,
+  deleteDoc,
   getDocs,
   getDoc,
   doc,
   setDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
-
 export const firebaseConfig = {
   apiKey: "AIzaSyArVUSDoykJWeHN5J9qhbFMawLomAWLJdA",
   authDomain: "edgastos-cd138.firebaseapp.com",
@@ -58,7 +61,11 @@ export {
   signInWithRedirect,
   sendPasswordResetEmail,
   collection,
+  query,
+  where,
   addDoc,
+  updateDoc,
+  deleteDoc,
   runTransaction,
   getDocs,
   getDoc,
