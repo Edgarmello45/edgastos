@@ -19,7 +19,8 @@
     </div>
 
     <header class="login-brand">
-      <img src="./assets/edgastos-marca-oficial.png" alt="EdGastos">
+      <img src="./assets/edgastos-marca-oficial.png" alt="Marca oficial EdGastos">
+      <p class="login-tagline">Controle <span>•</span> Planeje <span>•</span> Realize</p>
     </header>
 
     <div class="login-content">
@@ -69,12 +70,12 @@
     <footer class="login-footer">
       <div class="login-footer-rule"></div>
       <svg viewBox="0 0 70 58" aria-hidden="true">
-        <path d="M4 29 23 18l12 5L60 4M48 4h12v12"/>
-        <path d="M8 36h12v17H8zM28 29h12v24H28zM48 21h12v32H48z"/>
+        <path d="M4 45 22 34l12 5L61 8M48 8h13v13"/>
+        <path d="M8 49h10v6H8zM27 43h10v12H27zM46 32h10v23H46z"/>
       </svg>
       <div>
-        <span>Desenvolvedores:</span>
-        <strong>Edgar Mello &amp; ChatGPT</strong>
+        <strong>EdGastos</strong>
+        <span>Seu controle financeiro sempre com você.</span>
       </div>
     </footer>
 
@@ -82,10 +83,10 @@
 </main>
 
 <main id="app"><header class="top"><div class="toprow">
-<div class="brand"><div class="mark">EG</div><div><strong style="font-size:20px">EdGastos</strong><div style="font-size:11px;color:#d4e5d9">CONTROLE FINANCEIRO</div></div></div>
+<div class="brand"><img class="app-brand-logo" src="./assets/edgastos-marca-oficial.png" alt="EdGastos"><div class="brand-caption">CONTROLE FINANCEIRO</div></div>
 <button id="logoutBtn" class="logout">Sair</button></div>
 <div class="welcome">Bem-vindo(a) ao seu painel</div><div class="headline">Tudo organizado em um só lugar.</div></header>
-<div class="wrap"><section class="summary"><small>Resumo geral</small><div class="amount">R$ 0,00</div><p style="margin:5px 0 0;font-size:12px">Os valores aparecerão aqui conforme você cadastrar seus lançamentos.</p></section>
+<div class="wrap"><div id="cucsStatus" class="cucs-status" role="status" aria-live="polite"></div><section class="summary"><small>Resumo geral</small><div class="amount">R$ 0,00</div><p style="margin:5px 0 0;font-size:12px">Os valores aparecerão aqui conforme você cadastrar seus lançamentos.</p></section>
 <div class="section-title">Escolha uma área</div><section class="tiles">
 <button class="tile" data-area="Uber"><span class="emoji">🚘</span><strong>Uber</strong><small>Ganhos, horas e quilômetros</small></button>
 <button class="tile" data-area="Veículo"><span class="emoji">🔧</span><strong>Veículo</strong><small>Combustível e manutenção</small></button>
