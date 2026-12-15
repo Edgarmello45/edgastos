@@ -1226,3 +1226,20 @@ input::placeholder{
   #login .login-input-wrap{height:56px;border-radius:13px}
   #login .login-submit{height:54px;border-radius:13px;font-size:17px}
 }
+
+
+/* Correção de composição — tela de acesso EdGastos */
+#login .login-panel{min-height:100vh;min-height:100svh;height:auto;padding:0 clamp(20px,6vw,36px) 24px;display:flex;flex-direction:column;justify-content:flex-start;background:linear-gradient(180deg,#fff 0%,#fff 78%,#f7faf8 100%)}
+#login .login-panel::before{top:0;left:-8%;width:116%;height:24%;border:0;border-radius:0 0 48% 16% / 0 0 16% 10%;transform:none;background:linear-gradient(112deg,#102b50 0%,#173d68 58%,#168b50 100%);box-shadow:0 8px 22px #102b5020}
+#login .login-panel::after{left:-8%;bottom:0;width:116%;height:17%;border:0;border-top:5px solid #38b878;border-radius:50% 50% 0 0 / 15% 15% 0 0;transform:none;background:linear-gradient(105deg,#102b50 0%,#173d68 65%,#102b50 100%);box-shadow:0 -7px 20px #102b5018}
+#login .login-top-art{display:none}
+#login .login-brand{width:100%;margin:clamp(105px,15vh,145px) auto clamp(24px,4vh,38px);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#login .login-brand img{display:block;visibility:visible;opacity:1;width:min(78%,320px);max-width:320px;max-height:132px;height:auto;object-fit:contain}
+#login .login-content{width:100%;max-width:370px;margin:0 auto}
+#login .login-footer{display:flex!important;position:relative;z-index:2;width:100%;max-width:330px;margin:auto auto 0;padding:18px 0 2px;align-items:center;justify-content:center;gap:14px;color:#fff}
+#login .login-footer-rule{top:0;background:linear-gradient(90deg,transparent,#38b878,transparent)}
+#login .login-footer svg{display:block;width:58px;height:50px;flex:0 0 58px;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #38b87870)}
+#login .login-footer div{display:flex;flex-direction:column;gap:3px;color:#fff;font-size:13px}
+#login .login-footer strong{color:#fff;font-size:14px}
+@media(max-height:720px){#login .login-brand{margin-top:clamp(82px,12vh,108px);margin-bottom:18px}#login .login-brand img{max-height:105px}#login .login-subtitle{margin-bottom:18px}#login .login-input-wrap{height:52px;margin-bottom:11px}#login .login-submit{height:52px;margin-top:9px}#login .login-footer{padding-top:12px}}
+@media(max-width:380px){#login .login-panel{padding-left:18px;padding-right:18px}#login .login-brand{margin-top:clamp(88px,13vh,118px);margin-bottom:20px}#login .login-brand img{width:min(82%,290px);max-height:112px}#login .login-footer{gap:10px}}
