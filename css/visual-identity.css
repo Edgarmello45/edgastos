@@ -1,0 +1,260 @@
+/* EdGastos — identidade visual aprovada | Claro Elegante
+   Paleta oficial: marinho #082B4C, verde #008F45,
+   verde vivo #19B83A, branco #FFFFFF, verde-claro #EAF5EE.
+   Camada visual isolada: não altera regras de negócio. */
+:root {
+  --eg-navy:#082B4C;
+  --eg-green:#008F45;
+  --eg-lime:#19B83A;
+  --eg-white:#FFFFFF;
+  --eg-soft:#EAF5EE;
+  --eg-ink:#173047;
+  --eg-muted:#647487;
+  --eg-line:#DCE6E1;
+  --eg-shadow:0 8px 24px rgba(8,43,76,.08);
+  --eg-radius:18px;
+}
+html { background:var(--eg-white); }
+body {
+  background:#F7FAF8;
+  color:var(--eg-ink);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+button,input,select,textarea { font:inherit; }
+button { -webkit-tap-highlight-color:transparent; }
+#login {
+  background:linear-gradient(180deg,#F7FAF8 0%,#FFFFFF 100%);
+  padding:16px;
+}
+#login .login-panel {
+  width:min(100%,440px);
+  min-height:min(820px,calc(100svh - 32px));
+  padding:30px clamp(22px,6vw,36px);
+  border:1px solid var(--eg-line);
+  border-radius:26px;
+  background:var(--eg-white);
+  color:var(--eg-ink);
+  box-shadow:var(--eg-shadow);
+  justify-content:center;
+}
+#login .login-panel::before,
+#login .login-panel::after,
+#login .login-top-art { display:none !important; }
+#login .login-brand {
+  margin:0 0 28px;
+  justify-content:center;
+}
+#login .login-brand img {
+  display:block;
+  width:min(100%,270px);
+  max-height:150px;
+  object-fit:contain;
+}
+#login .login-welcome { color:var(--eg-navy); }
+#login .login-welcome span { color:var(--eg-green); }
+#login .login-subtitle { color:var(--eg-muted); }
+#login .field { color:var(--eg-navy); }
+#login input {
+  height:54px;
+  border:1px solid var(--eg-line);
+  border-radius:13px;
+  background:#FBFDFC;
+  color:var(--eg-ink);
+  box-shadow:none;
+}
+#login input::placeholder { color:#8795A2; }
+#login input:focus {
+  border-color:var(--eg-green);
+  box-shadow:0 0 0 3px rgba(0,143,69,.12);
+}
+#login #loginBtn {
+  min-height:54px;
+  border:0;
+  border-radius:13px;
+  background:var(--eg-green);
+  color:#fff;
+  box-shadow:0 5px 14px rgba(0,143,69,.18);
+  font-size:16px;
+}
+#login #registerBtn {
+  min-height:48px;
+  border:1px solid #B9DCC8;
+  border-radius:13px;
+  background:var(--eg-soft) !important;
+  color:var(--eg-navy) !important;
+  text-decoration:none;
+}
+#login .login-footer {
+  margin-top:28px;
+  color:var(--eg-muted);
+}
+#login .login-footer strong { color:var(--eg-navy); }
+#app { background:#F7FAF8; color:var(--eg-ink); }
+#app .top {
+  padding:20px 18px 30px;
+  color:#fff;
+  background:var(--eg-navy);
+  border-radius:0 0 24px 24px;
+  box-shadow:0 8px 22px rgba(8,43,76,.12);
+}
+#app .top .mark {
+  background:var(--eg-green);
+  border:0;
+  border-radius:14px;
+  color:#fff;
+  box-shadow:none;
+}
+#app .top .brand strong { color:#fff; }
+#app .top .brand div div { color:#D8E5EF !important; }
+#app .logout {
+  padding:10px 14px;
+  border:1px solid rgba(255,255,255,.35);
+  border-radius:11px;
+  background:rgba(255,255,255,.10);
+  color:#fff;
+}
+#app .welcome { color:#D8E5EF; }
+#app .headline { color:#fff; }
+#app .wrap { max-width:760px; padding:18px 16px 28px; }
+#app .summary {
+  margin-top:-4px;
+  padding:20px;
+  border:1px solid var(--eg-line);
+  border-radius:var(--eg-radius);
+  background:#fff;
+  color:var(--eg-ink);
+  box-shadow:var(--eg-shadow);
+}
+#app .summary small { color:var(--eg-muted); }
+#app .summary .amount { color:var(--eg-green); }
+#app .summary p { color:var(--eg-muted) !important; }
+#app .section-title { color:var(--eg-navy); }
+#app .tiles { gap:12px; }
+#app .tile {
+  min-height:124px;
+  padding:17px;
+  border:1px solid var(--eg-line);
+  border-radius:16px;
+  background:#fff;
+  color:var(--eg-navy);
+  box-shadow:0 4px 14px rgba(8,43,76,.045);
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+}
+#app .tile:active {
+  transform:scale(.985);
+  border-color:var(--eg-green);
+  box-shadow:0 5px 16px rgba(0,143,69,.10);
+}
+#app .tile .emoji { filter:none; }
+#app .tile strong { color:var(--eg-navy); }
+#app .tile small { color:var(--eg-muted); }
+#app .foot { color:var(--eg-muted); }
+#uberScreen,#financeScreen {
+  color:var(--eg-ink);
+  background:#F7FAF8;
+}
+#uberScreen h2,#uberScreen h3,
+#financeScreen h2,#financeScreen h3 { color:var(--eg-navy); }
+#uberScreen p,#financeScreen p { color:var(--eg-muted); }
+#uberScreen label,#financeScreen label { color:var(--eg-navy); }
+#uberScreen input,#uberScreen select,
+#financeScreen input,#financeScreen select,
+#financeScreen textarea {
+  width:100%;
+  min-height:48px;
+  padding:12px 14px;
+  border:1px solid var(--eg-line);
+  border-radius:12px;
+  background:#fff;
+  color:var(--eg-ink);
+}
+#uberScreen input:focus,#uberScreen select:focus,
+#financeScreen input:focus,#financeScreen select:focus,
+#financeScreen textarea:focus {
+  outline:none;
+  border-color:var(--eg-green);
+  box-shadow:0 0 0 3px rgba(0,143,69,.10);
+}
+#uberScreen button,#financeScreen button {
+  min-height:44px;
+  border-radius:12px;
+}
+#uberScreen button:not([style*="background"]),
+#financeScreen .finance-button {
+  padding:10px 14px;
+  border:1px solid var(--eg-line);
+  background:#fff;
+  color:var(--eg-navy);
+}
+#uberScreen button[style*="background:#176b3a"] {
+  border:0 !important;
+  background:var(--eg-green) !important;
+  color:#fff !important;
+}
+#uberScreen strong { color:var(--eg-green); }
+#uberHistory,#expenseList { color:var(--eg-ink); }
+#financeScreen { padding:18px 16px !important; }
+#financeScreen .finance-panel { max-width:760px; margin:0 auto; }
+#financeScreen .finance-nav {
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding:4px 0 14px;
+  margin-bottom:16px;
+}
+#financeScreen .finance-nav .finance-button {
+  flex:0 0 auto;
+  min-height:42px;
+  border-radius:999px;
+}
+#financeScreen .finance-nav .finance-button.active,
+#financeScreen .finance-button.primary {
+  border-color:var(--eg-green);
+  background:var(--eg-green);
+  color:#fff;
+}
+#financeScreen .finance-form {
+  display:grid;
+  gap:12px;
+  padding:18px;
+  margin:14px 0 22px;
+  border:1px solid var(--eg-line);
+  border-radius:var(--eg-radius);
+  background:#fff;
+  box-shadow:var(--eg-shadow);
+}
+#financeScreen .finance-field {
+  display:grid;
+  gap:7px;
+  font-size:13px;
+  font-weight:650;
+}
+#financeScreen .finance-row {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:14px;
+  margin:9px 0;
+  border:1px solid var(--eg-line);
+  border-radius:14px;
+  background:#fff;
+}
+#financeScreen .finance-row small {
+  display:block;
+  margin-top:5px;
+  color:var(--eg-muted);
+}
+#financeScreen .finance-row strong { color:var(--eg-navy); }
+#financeScreen .finance-row button {
+  margin-top:8px;
+  min-height:36px;
+  font-size:12px;
+}
+@media(max-width:420px) {
+  #login .login-panel { min-height:calc(100svh - 32px); padding:26px 20px; }
+  #app .headline { font-size:22px; }
+  #app .tiles { grid-template-columns:1fr 1fr; }
+  #app .tile { padding:14px; min-height:116px; }
+  #financeScreen .finance-row { align-items:flex-start; }
+}
