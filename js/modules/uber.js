@@ -1,3 +1,5 @@
+import { validateUberJourney } from "../core/cucs.mjs";
+
 export function initializeUber(){
 const uberScreen=document.getElementById("uberScreen");
   function configureTimePicker(prefix){
@@ -238,6 +240,8 @@ document.getElementById("saveUber").onclick=()=>{
     date,
     start,
     end,
+    kmStart: Number(kmStart),
+    kmEnd: Number(kmEnd),
     km: m.km,
     uber: m.uber,
     nineNine: m.nineNine,
@@ -247,6 +251,12 @@ document.getElementById("saveUber").onclick=()=>{
     perKm: m.perKm,
     perHour: m.perHour
   };
+
+  const validation = validateUberJourney(record);
+  if (!validation.ok) {
+    alert(validation.message);
+    return;
+  }
 
   const history = getUberHistory();
   history.push(record);
