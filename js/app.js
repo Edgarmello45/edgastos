@@ -9,6 +9,7 @@ import {
 } from "./firebase.js";
 
 import { initializeUber } from "./modules/uber.js";
+import { runCucsCheck, checkLocalStorage } from "./core/cucs.mjs";
 
 const login = document.getElementById("login");
 const appScreen = document.getElementById("app");
@@ -18,8 +19,23 @@ const uber = initializeUber();
 
 if (configured) {
   onAuthStateChanged(auth, user => {
+    const report = runCucsCheck({
+      configured,
+      user,
+      online: typeof navigator === "undefined" ? true : navigator.onLine,
+      localStorageAvailable: checkLocalStorage().ok,
+      remotePersistenceConfigured: false,
+      authorizationRulesVerified: false
+    });
+
     login.style.display = user ? "none" : "flex";
     appScreen.style.display = user ? "block" : "none";
+
+    const status = document.getElementById("cucsStatus");
+    if (status && user) {
+      status.textContent = "CUCS: " + report.summary + " Persistência remota e regras de acesso ainda pendentes.";
+      status.className = "cucs-status " + report.status;
+    }
 
     if (!user) {
       uber.hide();
