@@ -5,10 +5,12 @@ on:
     branches:
       - main
       - integracao-firestore-uber
+      - feature/estrutura-financeira-principal
   push:
     branches:
       - integracao-firestore-uber
       - feature/estrutura-financeira-principal
+      - feature/abertura-animada-fluxo-inicial
 
 jobs:
   validar:
