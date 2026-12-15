@@ -5,9 +5,17 @@
       "firebase.json",
       "**/.*",
       "**/node_modules/**",
-      "**/.git/**"
+      "**/.git/**",
+      "docs/**"
     ],
     "cleanUrls": false,
     "trailingSlash": false
-  }
+  },
+  "ignore": [
+    "firebase.json",
+    "**/.*",
+    "**/node_modules/**",
+    "**/.git/**",
+    "docs/**"
+  ]
 }
