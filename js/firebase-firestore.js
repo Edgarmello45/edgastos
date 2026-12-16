@@ -22,40 +22,38 @@ export function createFirestorePersistenceProbe(database = db) {
       if (!database || !user?.uid) {
         return { ok: false, code: "FIRESTORE_OR_USER_UNAVAILABLE" };
       }
-      const probeRef = doc(
-        database,
-        "_cucs_healthchecks",
-        user.uid,
-        "probes",
-        newProbeId()
-      );
+      const probeRef = doc(database, "_cucs_healthchecks", user.uid, "probes", newProbeId());
       const nonce = newProbeId();
+      let result = { ok: false, code: "FIRESTORE_HEALTH_CHECK_FAILED" };
       let writeCompleted = false;
       try {
         await setDoc(probeRef, { nonce, createdAt: Date.now(), purpose: "cucs-health-check" });
         writeCompleted = true;
         const snapshot = await getDoc(probeRef);
-        const ok = snapshot.exists() && snapshot.data().nonce === nonce;
-        return {
-          ok,
-          code: ok ? "FIRESTORE_READ_WRITE_OK" : "FIRESTORE_READ_BACK_MISMATCH"
+        const matches = snapshot.exists() && snapshot.data().nonce === nonce;
+        result = {
+          ok: matches,
+          code: matches ? "FIRESTORE_READ_WRITE_OK" : "FIRESTORE_READ_BACK_MISMATCH"
         };
       } catch (error) {
-        return {
+        result = {
           ok: false,
-          code: error?.code === "permission-denied"
-            ? "FIRESTORE_PERMISSION_DENIED"
-            : "FIRESTORE_HEALTH_CHECK_FAILED",
+          code: error?.code === "permission-denied" ? "FIRESTORE_PERMISSION_DENIED" : "FIRESTORE_HEALTH_CHECK_FAILED",
           message: String(error?.message || "Falha no teste do Firestore.")
         };
-      } finally {
-        if (writeCompleted) {
-          try { await deleteDoc(probeRef); } catch {
-            // A falha de limpeza deve ser tratada como pendência operacional
-            // na inspeção do console; não apaga nem altera dados financeiros.
-          }
+      }
+      if (writeCompleted) {
+        try {
+          await deleteDoc(probeRef);
+        } catch (error) {
+          return {
+            ok: false,
+            code: "FIRESTORE_PROBE_CLEANUP_FAILED",
+            message: String(error?.message || "Não foi possível remover o documento temporário.")
+          };
         }
       }
+      return result;
     }
   };
 }
@@ -72,44 +70,43 @@ export function createFirestoreAuthorizationProbe(database = db) {
     let ownWriteCompleted = false;
     let allowedCase = false;
     let deniedCase = false;
+    let errorResult = null;
     try {
       const nonce = newProbeId();
       await setDoc(ownRef, { nonce, purpose: "cucs-authorization-probe" });
       ownWriteCompleted = true;
       const ownSnapshot = await getDoc(ownRef);
       allowedCase = ownSnapshot.exists() && ownSnapshot.data().nonce === nonce;
-
       try {
         await getDoc(foreignRef);
         deniedCase = false;
       } catch (error) {
         deniedCase = error?.code === "permission-denied";
       }
-
-      return {
-        ok: allowedCase && deniedCase,
-        allowedCase,
-        deniedCase,
-        code: allowedCase && deniedCase
-          ? "FIRESTORE_AUTHZ_ALLOW_DENY_OK"
-          : "FIRESTORE_AUTHZ_TEST_INCOMPLETE"
-      };
     } catch (error) {
-      return {
+      errorResult = {
         ok: false,
-        allowedCase,
-        deniedCase,
-        code: error?.code === "permission-denied"
-          ? "FIRESTORE_AUTHZ_PERMISSION_DENIED"
-          : "FIRESTORE_AUTHZ_PROBE_FAILED",
+        code: error?.code === "permission-denied" ? "FIRESTORE_AUTHZ_PERMISSION_DENIED" : "FIRESTORE_AUTHZ_PROBE_FAILED",
         message: String(error?.message || "Falha no teste das regras.")
       };
-    } finally {
-      if (ownWriteCompleted) {
-        try { await deleteDoc(ownRef); } catch {
-          // Não substituir o erro original por uma falha de limpeza.
-        }
+    }
+    if (ownWriteCompleted) {
+      try {
+        await deleteDoc(ownRef);
+      } catch (error) {
+        return {
+          ok: false, allowedCase, deniedCase,
+          code: "FIRESTORE_AUTHZ_PROBE_CLEANUP_FAILED",
+          message: String(error?.message || "Não foi possível remover o documento temporário.")
+        };
       }
     }
+    if (errorResult) return { ...errorResult, allowedCase, deniedCase };
+    return {
+      ok: allowedCase && deniedCase,
+      allowedCase,
+      deniedCase,
+      code: allowedCase && deniedCase ? "FIRESTORE_AUTHZ_ALLOW_DENY_OK" : "FIRESTORE_AUTHZ_TEST_INCOMPLETE"
+    };
   };
 }
