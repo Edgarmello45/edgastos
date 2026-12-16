@@ -1045,3 +1045,30 @@ input::placeholder{
     gap:12px;
   }
 }
+
+/* Diagnóstico central CUCS */
+.cucs-status {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid #d7e4da;
+  border-radius: 12px;
+  background: #f5f8f5;
+  color: #244333;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.cucs-status.warning {
+  border-color: #e5d4a5;
+  background: #fff9e9;
+  color: #72551a;
+}
+.cucs-status.blocked {
+  border-color: #e5b8b8;
+  background: #fff1f1;
+  color: #842d2d;
+}
+.cucs-status.ok {
+  border-color: #b9d9c1;
+  background: #eef8f0;
+  color: #1d6030;
+}
