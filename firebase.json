@@ -6,7 +6,11 @@
       "**/.*",
       "**/node_modules/**",
       "**/.git/**",
-      "docs/**"
+      "docs/**",
+      "firestore.rules",
+      "tests/**",
+      "package.json",
+      "package-lock.json"
     ],
     "cleanUrls": false,
     "trailingSlash": false
