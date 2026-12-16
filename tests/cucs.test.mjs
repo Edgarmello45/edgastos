@@ -95,3 +95,27 @@ test("auditoria bloqueia identidade não autorizada", async () => {
   assert.equal(result.status, "blocked");
   assert.equal(result.approved, false);
 });
+
+
+test("CUCS detecta IDs duplicados sem alterar os registros", async () => {
+  const { detectDuplicateRecords } = await import("../js/core/cucs.mjs");
+  const records = [{ id: "a" }, { id: "b" }, { id: "a" }];
+  const result = detectDuplicateRecords(records);
+  assert.equal(result.ok, false);
+  assert.deepEqual(result.duplicates, ["a"]);
+  assert.equal(records.length, 3);
+});
+
+test("CUCS valida versão de esquema e bloqueia versões futuras", async () => {
+  const { validateRecordVersion } = await import("../js/core/cucs.mjs");
+  assert.equal(validateRecordVersion({ schemaVersion: 1 }, 2).ok, true);
+  assert.equal(validateRecordVersion({ schemaVersion: 3 }, 2).code, "FUTURE_SCHEMA_VERSION");
+  assert.equal(validateRecordVersion({}, 2).ok, false);
+});
+
+test("CUCS compara contagens de migração e sinaliza divergência", async () => {
+  const { compareMigrationCounts } = await import("../js/core/cucs.mjs");
+  assert.equal(compareMigrationCounts(8, 8).ok, true);
+  assert.equal(compareMigrationCounts(8, 7).code, "MIGRATION_COUNT_MISMATCH");
+  assert.equal(compareMigrationCounts(-1, 0).ok, false);
+});
