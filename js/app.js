@@ -9,6 +9,7 @@ import {
 
 import { initializeUber } from "./modules/uber.js";
 import { runCucsAudit } from "./core/cucs.mjs";
+import { createFirestorePersistenceProbe, createFirestoreAuthorizationProbe } from "./firebase-firestore.js";
 
 const login = document.getElementById("login");
 const appScreen = document.getElementById("app");
@@ -33,9 +34,9 @@ if (configured) {
       user,
       authorized,
       online: typeof navigator === "undefined" ? true : navigator.onLine,
-      storage: typeof localStorage === "undefined" ? null : localStorage
-      // Persistência e regras remotas permanecem pendentes até integração
-      // com Firestore e testes reais de acesso permitido/negado.
+      storage: typeof localStorage === "undefined" ? null : localStorage,
+      persistence: authorized ? createFirestorePersistenceProbe() : null,
+      authorizationProbe: authorized ? createFirestoreAuthorizationProbe() : null
     });
 
     const canEnter = Boolean(user && authorized);
