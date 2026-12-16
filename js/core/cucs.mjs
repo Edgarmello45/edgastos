@@ -110,7 +110,7 @@ export async function runCucsAudit({
   let persistenceResult = null;
   if (persistence && typeof persistence.healthCheck === "function") {
     try {
-      persistenceResult = await persistence.healthCheck();
+      persistenceResult = await persistence.healthCheck(user);
     } catch (error) {
       persistenceResult = { ok: false, code: "REMOTE_HEALTH_CHECK_FAILED", message: String(error?.message || "Falha no teste remoto.") };
     }
