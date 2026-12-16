@@ -1,4 +1,4 @@
-name: Validacao tecnica do EdGastos
+name: Validacao tecnica do EdGastos e CUCS
 
 on:
   pull_request:
@@ -8,18 +8,33 @@ on:
     branches:
       - integracao-firestore-uber
 
+permissions:
+  contents: read
+
 jobs:
   validar:
-    name: Verificar sintaxe dos arquivos JavaScript
+    name: Testes CUCS, regras Firestore e Uber
     runs-on: ubuntu-latest
     steps:
       - name: Baixar codigo
         uses: actions/checkout@v4
-      - name: Verificar JavaScript
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependencias
+        run: npm install
+      - name: Verificar sintaxe JavaScript
         run: |
-          node --version
           node --input-type=module --check < js/firebase.js
+          node --input-type=module --check < js/firebase-firestore.js
           node --input-type=module --check < js/app.js
+          node --input-type=module --check < js/core/cucs.mjs
           node --input-type=module --check < js/modules/uber.js
-      - name: Executar testes de cálculos e despesas do Uber
-        run: node --test tests/uber-calculations.test.js
+      - name: Testes do nucleo CUCS
+        run: npm run test:cucs
+      - name: Testes de calculos Uber
+        run: npm run test:uber
+      - name: Testes das regras Firestore no emulador
+        run: npx firebase emulators:exec --project demo-edgastos-cucs --only firestore "npm run test:rules"
