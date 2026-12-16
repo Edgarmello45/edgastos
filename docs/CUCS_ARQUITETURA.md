@@ -38,7 +38,7 @@ A CUCS é a camada transversal de diagnóstico, validação e bloqueio seguro do
 - Testes: `tests/cucs.test.mjs`.
 - CI: `.github/workflows/cucs-ci.yml`, executa `node --test tests/cucs.test.mjs`.
 
-## 6. Pendências externas que impedem aprovação operacional
+## 6. Regras Firestore e probes reais adicionados na branch\n- Regras versionadas em `firestore.rules`: dados privados sob `/users/{uid}/...` exigem `edgastos_access=true` e UID correspondente.\n- Área compartilhada `/shared/{householdId}/...` exige `edgastos_access=true` e claim `edgastos_household_id` igual ao identificador da família. Isso permite compartilhar dados entre titular e Davi sem abrir acesso global.\n- Coleção temporária `/_cucs_healthchecks/{uid}/probes/{probeId}` permite somente ao próprio usuário autorizado executar o teste isolado.\n- Adaptador `js/firebase-firestore.js` executa gravação, leitura, comparação e limpeza do probe; também testa escrita/leitura permitida no próprio UID e leitura negada em UID alheio.\n- `js/app.js` conecta os probes à auditoria após autenticação e confirmação da claim de acesso.\n- As regras ainda precisam ser publicadas no projeto Firebase e testadas no ambiente real. A simples presença do arquivo no GitHub não altera as regras ativas.\n\n## 7. Pendências externas que impedem aprovação operacional
 - O repositório ainda não contém adaptador Firestore nem regras versionadas (`firestore.rules`).
 - Não foi executado health check real de leitura/gravação no projeto Firebase.
 - Não foram executados os testes reais positivo e negativo das regras do Firestore.
