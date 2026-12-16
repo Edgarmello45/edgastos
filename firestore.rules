@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasEdGastosAccess() {
+      return signedIn() && request.auth.token.edgastos_access == true;
+    }
+
+    // Dados privados por UID: um usuário nunca acessa a área privada do outro.
+    match /users/{userId}/{document=**} {
+      allow read, write: if hasEdGastosAccess() && request.auth.uid == userId;
+    }
+
+    // Área compartilhada para o titular e Davi.
+    // O backend administrativo deve atribuir o mesmo household_id aos dois
+    // usuários, além da claim edgastos_access=true.
+    match /shared/{householdId}/{document=**} {
+      allow read, write: if hasEdGastosAccess()
+        && request.auth.token.edgastos_household_id == householdId;
+    }
+
+    // Documentos temporários exclusivos da CUCS; cada usuário só testa a
+    // própria área. O cliente remove os documentos após leitura de conferência.
+    match /_cucs_healthchecks/{userId}/probes/{probeId} {
+      allow read, create, update, delete:
+        if hasEdGastosAccess() && request.auth.uid == userId;
+    }
+  }
+}
