@@ -90,7 +90,7 @@ export async function runCucsAudit({
   configured = false,
   user = null,
   authorized = false,
-  online = typeof navigator === "undefined" ? true : navigator.onLine,
+  online = typeof navigator === "undefined" || typeof navigator.onLine !== "boolean" ? true : navigator.onLine,
   storage = globalThis.localStorage,
   persistence = null,
   authorizationProbe = null
