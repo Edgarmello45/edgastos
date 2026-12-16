@@ -154,3 +154,55 @@ export async function runCucsAudit({
         : "Auditoria CUCS aprovada para os controles executados."
   };
 }
+
+
+// Verificações reutilizáveis para qualquer módulo financeiro.
+// Não inferem perda de dados: exigem snapshots/contagens fornecidos pelo adaptador.
+export function detectDuplicateRecords(records, idField = "id") {
+  if (!Array.isArray(records)) {
+    return { ok: false, code: "INVALID_RECORD_COLLECTION", duplicates: [] };
+  }
+  const seen = new Set();
+  const duplicates = [];
+  for (const record of records) {
+    const id = record && record[idField];
+    if (id === undefined || id === null || String(id).trim() === "") continue;
+    const key = String(id);
+    if (seen.has(key)) duplicates.push(key);
+    else seen.add(key);
+  }
+  return {
+    ok: duplicates.length === 0,
+    code: duplicates.length === 0 ? "NO_DUPLICATES" : "DUPLICATE_RECORD_IDS",
+    duplicates: [...new Set(duplicates)]
+  };
+}
+
+export function validateRecordVersion(record, currentVersion = 1, versionField = "schemaVersion") {
+  const version = Number(record?.[versionField]);
+  if (!Number.isInteger(currentVersion) || currentVersion < 1) {
+    return { ok: false, code: "INVALID_CURRENT_SCHEMA_VERSION" };
+  }
+  if (!Number.isInteger(version) || version < 1) {
+    return { ok: false, code: "MISSING_OR_INVALID_SCHEMA_VERSION" };
+  }
+  if (version > currentVersion) {
+    return { ok: false, code: "FUTURE_SCHEMA_VERSION", version, currentVersion };
+  }
+  return { ok: true, code: version === currentVersion ? "SCHEMA_VERSION_CURRENT" : "SCHEMA_VERSION_OLDER", version, currentVersion };
+}
+
+// Compara snapshots de origem/destino durante migrações sem apagar a origem.
+// Igualdade de contagem é necessária, mas não substitui comparação de conteúdo.
+export function compareMigrationCounts(sourceCount, destinationCount) {
+  const valid = Number.isInteger(sourceCount) && sourceCount >= 0 &&
+    Number.isInteger(destinationCount) && destinationCount >= 0;
+  if (!valid) return { ok: false, code: "INVALID_MIGRATION_COUNTS" };
+  return {
+    ok: sourceCount === destinationCount,
+    code: sourceCount === destinationCount ? "MIGRATION_COUNTS_MATCH" : "MIGRATION_COUNT_MISMATCH",
+    sourceCount,
+    destinationCount,
+    difference: destinationCount - sourceCount
+  };
+}
