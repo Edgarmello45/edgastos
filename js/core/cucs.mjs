@@ -1,6 +1,8 @@
-// CUCS — Central Unificada de Checagem do EdGastos
-// Camada inicial: configuração, sessão, conectividade, armazenamento local e integridade dos lançamentos.
-// A CUCS não substitui regras de segurança do Firebase nem confirma persistência remota.
+// CUCS — Central Unificada de Checagem e Segurança do EdGastos
+// Núcleo independente de infraestrutura: valida dados locais e coordena auditorias.
+// IMPORTANTE: a CUCS não substitui as regras do Firebase/Firestore, nem concede
+// autorização. Uma auditoria só pode aprovar controles remotos após um adaptador
+// real executar uma verificação de leitura/gravação sem alterar dados do usuário.
 
 export function checkLocalStorage(storage = globalThis.localStorage) {
   if (!storage) return { ok: false, code: "LOCAL_STORAGE_UNAVAILABLE" };
@@ -16,12 +18,21 @@ export function checkLocalStorage(storage = globalThis.localStorage) {
   }
 }
 
+const validDate = value => {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value || ""))) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day;
+};
+const validTime = value => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(value || ""));
+
 export function validateUberJourney(record) {
   const fail = (code, message) => ({ ok: false, code, message });
-  if (!record || !/^\d{4}-\d{2}-\d{2}$/.test(String(record.date || ""))) {
+  if (!record || !validDate(record.date)) {
     return fail("INVALID_DATE", "Informe uma data válida para a jornada.");
   }
-  const validTime = value => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(value || ""));
   if (!validTime(record.start) || !validTime(record.end)) {
     return fail("INVALID_TIME", "Informe os horários de início e término.");
   }
@@ -42,14 +53,11 @@ export function validateUberJourney(record) {
   return {
     ok: true,
     code: "UBER_JOURNEY_VALID",
-    metrics: {
-      km: kmEnd - kmStart,
-      minutes,
-      gross: amounts.reduce((sum, value) => sum + value, 0)
-    }
+    metrics: { km: kmEnd - kmStart, minutes, gross: amounts.reduce((sum, value) => sum + value, 0) }
   };
 }
 
+// Auditoria síncrona de pré-requisitos. "warning" nunca equivale a aprovação.
 export function runCucsCheck({
   configured = false,
   user = null,
@@ -63,14 +71,86 @@ export function runCucsCheck({
     { id: "authenticated_session", ok: Boolean(user && user.uid), level: "block", message: user && user.uid ? "Sessão autenticada." : "Nenhuma sessão autenticada." },
     { id: "connectivity", ok: Boolean(online), level: "warning", message: online ? "Navegador conectado." : "Sem conexão de rede detectada." },
     { id: "local_storage", ok: Boolean(localStorageAvailable), level: "warning", message: localStorageAvailable ? "Armazenamento local disponível." : "Armazenamento local indisponível." },
-    { id: "remote_persistence", ok: Boolean(remotePersistenceConfigured), level: "warning", message: remotePersistenceConfigured ? "Persistência remota configurada." : "Persistência remota ainda não configurada." },
-    { id: "authorization_rules", ok: Boolean(authorizationRulesVerified), level: "warning", message: authorizationRulesVerified ? "Regras de autorização verificadas." : "Regras de autorização ainda não verificadas." }
+    { id: "remote_persistence", ok: Boolean(remotePersistenceConfigured), level: "warning", message: remotePersistenceConfigured ? "Adaptador de persistência remota declarado; teste real ainda necessário." : "Persistência remota ainda não configurada." },
+    { id: "authorization_rules", ok: Boolean(authorizationRulesVerified), level: "warning", message: authorizationRulesVerified ? "Regras declaradas como verificadas; evidência de teste deve ser anexada." : "Regras de autorização ainda não verificadas." }
   ];
   const blocked = checks.some(item => item.level === "block" && !item.ok);
   const warning = checks.some(item => item.level === "warning" && !item.ok);
   return {
     status: blocked ? "blocked" : warning ? "warning" : "ok",
     checks,
-    summary: blocked ? "Acesso bloqueado por pré-requisito essencial." : warning ? "Acesso disponível com pendências técnicas registradas." : "Todas as verificações configuradas passaram."
+    summary: blocked ? "Acesso bloqueado por pré-requisito essencial." : warning ? "Há pendências técnicas; não considerar a CUCS aprovada." : "Pré-requisitos declarados como aprovados; execute a auditoria remota para confirmar."
+  };
+}
+
+// Auditoria assíncrona: exige evidência fornecida por adaptadores reais.
+// O adaptador remoto deve executar um health check isolado, sem tocar em dados
+// financeiros reais. Sem adaptador, o resultado permanece pendente.
+export async function runCucsAudit({
+  configured = false,
+  user = null,
+  authorized = false,
+  online = typeof navigator === "undefined" ? true : navigator.onLine,
+  storage = globalThis.localStorage,
+  persistence = null,
+  authorizationProbe = null
+} = {}) {
+  const checks = [];
+  const add = (id, ok, level, message, evidence = null) =>
+    checks.push({ id, ok: Boolean(ok), level, message, evidence });
+
+  add("firebase_config", configured, "block", configured ? "Configuração Firebase presente." : "Configuração Firebase ausente.");
+  add("authenticated_session", Boolean(user && user.uid), "block", user && user.uid ? "Sessão autenticada." : "Nenhuma sessão autenticada.");
+  add("authorized_identity", Boolean(authorized), "block", authorized ? "Identidade reconhecida como autorizada pelo controle de acesso." : "Identidade não comprovada como autorizada.");
+  add("connectivity", online, "warning", online ? "Conectividade detectada." : "Sem conexão de rede.");
+
+  const local = checkLocalStorage(storage);
+  add("local_storage", local.ok, "warning", local.ok ? "Leitura e gravação local verificadas." : "Falha no armazenamento local.", local.code);
+
+  let persistenceResult = null;
+  if (persistence && typeof persistence.healthCheck === "function") {
+    try {
+      persistenceResult = await persistence.healthCheck();
+    } catch (error) {
+      persistenceResult = { ok: false, code: "REMOTE_HEALTH_CHECK_FAILED", message: String(error?.message || "Falha no teste remoto.") };
+    }
+  }
+  add(
+    "remote_persistence",
+    persistenceResult?.ok === true,
+    "warning",
+    persistenceResult?.ok === true ? "Teste isolado de leitura/gravação remota aprovado." : "Persistência remota sem evidência válida de leitura/gravação.",
+    persistenceResult?.code || null
+  );
+
+  let authorizationResult = null;
+  if (typeof authorizationProbe === "function" && user?.uid) {
+    try {
+      authorizationResult = await authorizationProbe(user);
+    } catch (error) {
+      authorizationResult = { ok: false, code: "AUTHORIZATION_PROBE_FAILED", message: String(error?.message || "Falha no teste de autorização.") };
+    }
+  }
+  add(
+    "authorization_rules",
+    authorizationResult?.ok === true && authorizationResult?.allowedCase === true && authorizationResult?.deniedCase === true,
+    "warning",
+    authorizationResult?.ok === true && authorizationResult?.allowedCase === true && authorizationResult?.deniedCase === true
+      ? "Testes de acesso permitido e negado aprovados."
+      : "Regras de autorização não foram comprovadas com testes positivo e negativo.",
+    authorizationResult?.code || null
+  );
+
+  const blocked = checks.some(item => item.level === "block" && !item.ok);
+  const pending = checks.some(item => item.level === "warning" && !item.ok);
+  return {
+    status: blocked ? "blocked" : pending ? "warning" : "ok",
+    approved: !blocked && !pending,
+    checks,
+    summary: blocked
+      ? "Acesso bloqueado: identidade, sessão ou configuração essencial não comprovada."
+      : pending
+        ? "CUCS NÃO APROVADA: existem controles sem evidência técnica."
+        : "Auditoria CUCS aprovada para os controles executados."
   };
 }
