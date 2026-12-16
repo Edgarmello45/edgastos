@@ -9,6 +9,8 @@ import {
 } from "./firebase.js";
 
 import { initializeUber } from "./modules/uber.js";
+import { runCucsAudit } from "./core/cucs.mjs";
+import { createFirestorePersistenceProbe, createFirestoreAuthorizationProbe } from "./firebase-firestore.js";
 
 const login = document.getElementById("login");
 const appScreen = document.getElementById("app");
@@ -18,13 +20,42 @@ const uber = initializeUber();
 window.__edgastosStage?.("Módulo Uber inicializado; configurando autenticação e botões.");
 
 if (configured) {
-  onAuthStateChanged(auth, user => {
-    login.style.display = user ? "none" : "flex";
-    appScreen.style.display = user ? "block" : "none";
-
-    if (!user) {
-      uber.hide();
+  onAuthStateChanged(auth, async user => {
+    let authorized = false;
+    if (user) {
+      try {
+        const token = await user.getIdTokenResult();
+        authorized = token.claims.edgastos_access === true;
+      } catch {
+        authorized = false;
+      }
     }
+
+    const report = await runCucsAudit({
+      configured,
+      user,
+      authorized,
+      online: typeof navigator === "undefined" ? true : navigator.onLine,
+      storage: typeof localStorage === "undefined" ? null : localStorage,
+      persistence: authorized ? createFirestorePersistenceProbe() : null,
+      authorizationProbe: authorized ? createFirestoreAuthorizationProbe() : null
+    });
+
+    const canEnter = Boolean(user && authorized);
+    login.style.display = canEnter ? "none" : "flex";
+    appScreen.style.display = canEnter ? "block" : "none";
+
+    const status = document.getElementById("cucsStatus");
+    if (status && user) {
+      status.textContent = "CUCS: " + report.summary;
+      status.className = "cucs-status " + report.status;
+    }
+
+    if (user && !authorized) {
+      err.textContent = "Esta conta ainda não está autorizada para acessar o EdGastos. Solicite a liberação do administrador.";
+    }
+
+    if (!canEnter) uber.hide();
   });
 } else {
   login.style.display = "flex";
@@ -65,6 +96,7 @@ document.getElementById("registerBtn").onclick = async () => {
 
   try {
     await createUserWithEmailAndPassword(auth, email(), password());
+    err.textContent = "Conta criada. O acesso ao aplicativo depende da autorização do administrador.";
   } catch (e) {
     err.textContent = "Não foi possível criar a conta. Verifique o e-mail e tente novamente.";
   }
