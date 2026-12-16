@@ -61,9 +61,9 @@ test("contas autorizadas com a mesma household claim compartilham dados", async 
 });
 
 test("jornadas Uber são compartilhadas somente com contas autorizadas", async () => {
-  const owner = testEnv.authenticatedContext("owner-1", { edgastos_access: true }).firestore();
-  const davi = testEnv.authenticatedContext("davi-2", { edgastos_access: true }).firestore();
-  const outsider = testEnv.authenticatedContext("outsider-3").firestore();
+  const owner = testEnv.authenticatedContext("owner-1", { edgastos_access: true, edgastos_household_id: "familia-1" }).firestore();
+  const davi = testEnv.authenticatedContext("davi-2", { edgastos_access: true, edgastos_household_id: "familia-1" }).firestore();
+  const outsider = testEnv.authenticatedContext("outsider-3", { edgastos_access: true, edgastos_household_id: "familia-2" }).firestore();
 
   await assertSucceeds(setDoc(doc(owner, "uber_jornadas/jornada-1"), { createdBy: "owner-1" }));
   await assertSucceeds(getDoc(doc(davi, "uber_jornadas/jornada-1")));
