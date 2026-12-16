@@ -22,7 +22,7 @@ service cloud.firestore {
     // Jornadas Uber compartilhadas somente dentro da família autorizada.
     match /uber_jornadas/{journeyId} {
       allow read, write: if hasEdGastosAccess()
-        && request.auth.token.edgastos_household_id is string;
+        && request.auth.token.edgastos_household_id == "edgastos-familia";
     }
 
     // Dados financeiros compartilhados entre o titular e Davi.
