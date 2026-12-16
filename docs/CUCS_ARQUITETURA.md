@@ -1,8 +1,8 @@
 # CUCS — Central Unificada de Checagem e Segurança
 
 **Estado:** estrutura central e testes locais implementados; aprovação operacional ainda pendente de infraestrutura e evidências reais.  
-**Branch de trabalho:** `cucs/complete-central-checks`  
-**Regra de proteção:** não integrar esta branch à `main` nem liberar a integração Uber antes dos critérios de aprovação.
+**Branch integrada de trabalho:** `integracao-firestore-uber`  
+**Regra de proteção:** manter a PR em rascunho e não integrar à `main` antes dos critérios de aprovação.
 
 ## 1. Objetivo e princípio
 A CUCS é a camada transversal de diagnóstico, validação e bloqueio seguro do EdGastos. Ela não substitui Firebase Authentication, regras do Firestore, backups nem controles administrativos. Nenhuma checagem pode declarar sucesso apenas porque uma configuração foi informada: controles remotos exigem evidência produzida por adaptador real.
