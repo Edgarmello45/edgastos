@@ -1,4 +1,3 @@
-
 import {
   auth,
   configured,
@@ -9,7 +8,7 @@ import {
 } from "./firebase.js";
 
 import { initializeUber } from "./modules/uber.js";
-import { runCucsCheck, checkLocalStorage } from "./core/cucs.mjs";
+import { runCucsAudit } from "./core/cucs.mjs";
 
 const login = document.getElementById("login");
 const appScreen = document.getElementById("app");
@@ -18,28 +17,42 @@ const err = document.getElementById("loginError");
 const uber = initializeUber();
 
 if (configured) {
-  onAuthStateChanged(auth, user => {
-    const report = runCucsCheck({
+  onAuthStateChanged(auth, async user => {
+    let authorized = false;
+    if (user) {
+      try {
+        const token = await user.getIdTokenResult();
+        authorized = token.claims.edgastos_access === true;
+      } catch {
+        authorized = false;
+      }
+    }
+
+    const report = await runCucsAudit({
       configured,
       user,
+      authorized,
       online: typeof navigator === "undefined" ? true : navigator.onLine,
-      localStorageAvailable: checkLocalStorage().ok,
-      remotePersistenceConfigured: false,
-      authorizationRulesVerified: false
+      storage: typeof localStorage === "undefined" ? null : localStorage
+      // Persistência e regras remotas permanecem pendentes até integração
+      // com Firestore e testes reais de acesso permitido/negado.
     });
 
-    login.style.display = user ? "none" : "flex";
-    appScreen.style.display = user ? "block" : "none";
+    const canEnter = Boolean(user && authorized);
+    login.style.display = canEnter ? "none" : "flex";
+    appScreen.style.display = canEnter ? "block" : "none";
 
     const status = document.getElementById("cucsStatus");
     if (status && user) {
-      status.textContent = "CUCS: " + report.summary + " Persistência remota e regras de acesso ainda pendentes.";
+      status.textContent = "CUCS: " + report.summary;
       status.className = "cucs-status " + report.status;
     }
 
-    if (!user) {
-      uber.hide();
+    if (user && !authorized) {
+      err.textContent = "Esta conta ainda não está autorizada para acessar o EdGastos. Solicite a liberação do administrador.";
     }
+
+    if (!user || !authorized) uber.hide();
   });
 } else {
   login.style.display = "flex";
@@ -80,6 +93,7 @@ document.getElementById("registerBtn").onclick = async () => {
 
   try {
     await createUserWithEmailAndPassword(auth, email(), password());
+    err.textContent = "Conta criada. O acesso ao aplicativo depende da autorização do administrador.";
   } catch (e) {
     err.textContent = "Não foi possível criar a conta. Verifique o e-mail e tente novamente.";
   }
