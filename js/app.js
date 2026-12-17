@@ -8,8 +8,8 @@ import {
 } from "./firebase.js";
 
 import { initializeUber } from "./modules/uber.js";
-import { runCucsAudit } from "./core/cucs.mjs?v=cucs-20261217-4";
-import { createFirestorePersistenceProbe, createFirestoreAuthorizationProbe } from "./firebase-firestore.js?v=cucs-20261217-4";
+import { runCucsAudit } from "./core/cucs.mjs?v=cucs-20261217-5";
+import { createFirestorePersistenceProbe, createFirestoreAuthorizationProbe } from "./firebase-firestore.js?v=cucs-20261217-5";
 
 const REQUIRED_HOUSEHOLD_ID = "edgastos-familia";
 const login = document.getElementById("login");
