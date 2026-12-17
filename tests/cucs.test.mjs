@@ -159,4 +159,24 @@ test("diagnóstico CUCS identifica individualmente os casos de autorização pen
   assert.match(evidence, /private_denied=false/);
   assert.match(evidence, /shared_allowed=true/);
   assert.match(evidence, /household_denied=false/);
+  assert.match(
+    result.checks.find(x => x.id === "authorization_rules").message,
+    /bloqueio de leitura de dados de outra conta/
+  );
+});
+
+test("CUCS explica em português a etapa de gravação familiar que falhou", async () => {
+  const result = await runCucsAudit({
+    configured: true, user: { uid: "user-1" }, authorized: true,
+    storage: null,
+    persistence: { healthCheck: async () => ({ ok: true }) },
+    authorizationProbe: async () => ({
+      ok: false, failedStage: "shared_write",
+      code: "FIRESTORE_AUTHZ_PERMISSION_DENIED"
+    })
+  });
+  assert.match(
+    result.checks.find(x => x.id === "authorization_rules").message,
+    /gravar o registro temporário do grupo familiar/
+  );
 });
