@@ -1,8 +1,8 @@
 # CUCS — Central Unificada de Checagem e Segurança
 
-**Estado atual:** estrutura e testes automatizados implementados; aprovação operacional ainda pendente de validação no Firestore de produção.  
+**Estado atual:** estrutura e testes automatizados implementados; regras Firestore publicadas em produção; aprovação operacional ainda pendente dos probes reais, verificação cruzada de duas contas e testes de recuperação.  
 **Branch de trabalho:** `cucs/complete-central-checks`  
-**Proteção:** não mesclar esta branch nem publicar regras sem revisão e autorização explícita.
+**Proteção:** não considerar o site atualizado enquanto o Hosting não receber esta versão; não mesclar nem publicar o Hosting sem revisão.
 
 ## 1. Objetivo
 
@@ -35,7 +35,7 @@ O arquivo versionado `firestore.rules` aplica estas políticas:
 - `/uber_jornadas/{journeyId}`: exige acesso EdGastos e claim de família `edgastos-familia`.
 - `/_cucs_healthchecks/{uid}/probes/{probeId}`: somente o próprio UID autorizado.
 
-As claims administrativas foram aplicadas e verificadas no Firebase Authentication para as duas contas autorizadas, com `edgastos_access=true` e `edgastos_household_id=edgastos-familia`. Isso **não** significa que as regras já estejam publicadas: a presença do arquivo no repositório não altera o Firestore ativo.
+As claims administrativas foram aplicadas e verificadas no Firebase Authentication para as duas contas autorizadas, com `edgastos_access=true` e `edgastos_household_id=edgastos-familia`. As regras versionadas nesta branch foram posteriormente publicadas com sucesso no projeto `edgastos-cd138` (compilação e liberação confirmadas pelo Firebase CLI). A publicação das regras não publica o aplicativo no Hosting e não comprova, por si só, os probes remotos.
 
 ## 5. Implementação e testes automatizados
 
@@ -67,10 +67,11 @@ Os testes do emulador cobrem dados privados por UID, compartilhamento entre duas
 
 ## 8. Pendências para aprovação operacional
 
-1. Publicar as regras no projeto Firebase somente após revisão final e autorização explícita.
-2. Executar no Firestore real os probes de leitura/gravação, acesso privado permitido, acesso privado negado e acesso à área familiar.
+1. Publicar a versão CUCS do aplicativo no Firebase Hosting após revisão e validação do build; até lá, a URL pública pode continuar servindo a versão anterior.
+2. Executar no Firestore real os probes de leitura/gravação, acesso privado permitido, acesso privado negado e acesso à área familiar, usando a versão CUCS publicada.
 3. Comprovar a leitura dos mesmos dados compartilhados nas duas sessões reais (titular e Davi); o probe executado por uma única sessão não substitui essa verificação cruzada.
 4. Exercitar falhas de rede, recuperação, concorrência e repetição no serviço real.
 5. Validar separadamente eventual migração do histórico Uber; não há evidência de migração concluída nesta etapa.
+6. Diagnosticar o login com o código técnico seguro (`auth/...`) introduzido no commit `01c3ff3`; esse código ainda precisa ser observado no site com a versão de diagnóstico publicada.
 
-**Conclusão:** a CUCS permanece em `warning` até que as regras sejam publicadas de forma autorizada e os controles remotos tenham evidências reais. Testes aprovados no emulador não devem ser apresentados como aprovação de produção.
+**Conclusão:** as regras Firestore estão publicadas, mas a CUCS permanece sem aprovação operacional (`warning`) até que a versão do aplicativo seja publicada no Hosting e os controles remotos e cruzados tenham evidências reais. Testes aprovados no emulador não devem ser apresentados como aprovação de produção.
