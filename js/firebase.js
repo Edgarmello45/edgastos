@@ -1,4 +1,4 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
 
 import {
   getAuth,
@@ -9,7 +9,7 @@ import {
   GoogleAuthProvider,
   signInWithRedirect,
   sendPasswordResetEmail
-} from "https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js";
+} from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
 
 export const firebaseConfig = {
   apiKey: "AIzaSyArVUSDoykJWeHN5J9qhbFMawLomAWLJdA",

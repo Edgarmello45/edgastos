@@ -1,0 +1,15 @@
+{
+  "name": "edgastos",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "test:cucs": "node --test tests/cucs.test.mjs",
+    "test:rules": "node --test tests/firestore-rules.test.mjs"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
+    "firebase": "13.5.1",
+    "firebase-tools": "16.0.0"
+  }
+}

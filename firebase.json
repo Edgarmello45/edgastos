@@ -6,9 +6,24 @@
       "**/.*",
       "**/node_modules/**",
       "**/.git/**",
-      "docs/**"
+      "docs/**",
+      "firestore.rules",
+      "tests/**",
+      "package.json",
+      "package-lock.json"
     ],
     "cleanUrls": false,
     "trailingSlash": false
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "emulators": {
+    "firestore": {
+      "port": 8080
+    },
+    "ui": {
+      "enabled": false
+    }
   }
 }

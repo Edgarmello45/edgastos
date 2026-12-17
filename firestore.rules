@@ -1,0 +1,39 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasEdGastosAccess() {
+      return signedIn() && request.auth.token.edgastos_access == true;
+    }
+
+    function belongsToHousehold(householdId) {
+      return hasEdGastosAccess()
+        && request.auth.token.edgastos_household_id == householdId;
+    }
+
+    // Dados privados: somente o UID proprietário.
+    match /users/{userId}/{document=**} {
+      allow read, write: if hasEdGastosAccess() && request.auth.uid == userId;
+    }
+
+    // Jornadas Uber compartilhadas somente dentro da família autorizada.
+    match /uber_jornadas/{journeyId} {
+      allow read, write: if hasEdGastosAccess()
+        && request.auth.token.edgastos_household_id == "edgastos-familia";
+    }
+
+    // Dados financeiros compartilhados entre o titular e Davi.
+    match /shared/{householdId}/{document=**} {
+      allow read, write: if belongsToHousehold(householdId);
+    }
+
+    // Probes temporários da CUCS: cada usuário acessa apenas os próprios.
+    match /_cucs_healthchecks/{userId}/probes/{probeId} {
+      allow read, create, update, delete:
+        if hasEdGastosAccess() && request.auth.uid == userId;
+    }
+  }
+}
