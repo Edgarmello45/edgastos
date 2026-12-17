@@ -21,6 +21,12 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Check JavaScript syntax
+        run: find js -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
+      - name: Report dependency vulnerabilities
+        run: |
+          npm audit --json > npm-audit.json || true
+          node --input-type=commonjs -e 'const a=require("./npm-audit.json"); const v=a.metadata?.vulnerabilities || {}; console.log("Dependency audit:", JSON.stringify(v)); for (const [name,item] of Object.entries(a.vulnerabilities || {})) console.log(name + ": severity=" + item.severity + ", direct=" + item.isDirect + ", fixAvailable=" + JSON.stringify(item.fixAvailable));'
       - name: Run CUCS unit tests
         run: npm run test:cucs
       - name: Run Firestore Rules tests in emulator
