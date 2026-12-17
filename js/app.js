@@ -11,6 +11,7 @@ import { initializeUber } from "./modules/uber.js";
 import { runCucsAudit } from "./core/cucs.mjs";
 import { createFirestorePersistenceProbe, createFirestoreAuthorizationProbe } from "./firebase-firestore.js";
 
+const REQUIRED_HOUSEHOLD_ID = "edgastos-familia";
 const login = document.getElementById("login");
 const appScreen = document.getElementById("app");
 const err = document.getElementById("loginError");
@@ -22,8 +23,10 @@ if (configured) {
     let authorized = false;
     if (user) {
       try {
-        const token = await user.getIdTokenResult();
-        authorized = token.claims.edgastos_access === true;
+        // Force refresh so newly provisioned administrative claims are not stale.
+        const token = await user.getIdTokenResult(true);
+        authorized = token.claims.edgastos_access === true
+          && token.claims.edgastos_household_id === REQUIRED_HOUSEHOLD_ID;
       } catch {
         authorized = false;
       }
@@ -50,7 +53,7 @@ if (configured) {
     }
 
     if (user && !authorized) {
-      err.textContent = "Esta conta ainda não está autorizada para acessar o EdGastos. Solicite a liberação do administrador.";
+      err.textContent = "Esta conta não possui as autorizações necessárias para acessar o EdGastos. Solicite a liberação do administrador.";
     }
 
     if (!user || !authorized) uber.hide();
