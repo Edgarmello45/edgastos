@@ -26,7 +26,7 @@ jobs:
       - name: Report dependency vulnerabilities
         run: |
           npm audit --json > npm-audit.json || true
-          node --input-type=commonjs -e 'const a=require("./npm-audit.json"); const v=a.metadata?.vulnerabilities || {}; console.log("Dependency audit:", JSON.stringify(v)); for (const [name,item] of Object.entries(a.vulnerabilities || {})) console.log(name + ": severity=" + item.severity + ", direct=" + item.isDirect + ", fixAvailable=" + JSON.stringify(item.fixAvailable));'
+          node --input-type=commonjs -e 'const a=require("./npm-audit.json"); const v=a.metadata?.vulnerabilities || {}; console.log("Dependency audit:", JSON.stringify(v)); for (const [name,item] of Object.entries(a.vulnerabilities || {})) { const advisories=(item.via || []).filter(x => typeof x === "object").map(x => ({title:x.title,severity:x.severity,range:x.range,url:x.url})); console.log(JSON.stringify({name,severity:item.severity,direct:item.isDirect,range:item.range,fixAvailable:item.fixAvailable,advisories})); }'
       - name: Run CUCS unit tests
         run: npm run test:cucs
       - name: Run Firestore Rules tests in emulator
