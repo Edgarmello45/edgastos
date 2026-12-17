@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "test:cucs": "node --test tests/cucs.test.mjs",
+    "test:cucs": "node --test tests/cucs.test.mjs tests/firestore-errors.test.mjs",
     "test:auth": "node --test tests/auth-emulator.test.mjs",
     "test:rules": "node --test tests/firestore-rules.test.mjs"
   },
