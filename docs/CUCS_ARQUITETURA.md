@@ -58,7 +58,14 @@ Os testes do emulador cobrem dados privados por UID, compartilhamento entre duas
 - Em falha, manter a origem intacta e registrar o erro; não repetir gravações cegamente.
 - Detecção de duplicidade por ID é proteção auxiliar; idempotência e transações precisam ser garantidas pelo adaptador remoto.
 
-## 7. Pendências para aprovação operacional
+## 7. Dependências e CI de segurança
+
+- SDK JavaScript do Firebase atualizado para `13.5.1` no navegador e no ambiente de testes.
+- `@firebase/rules-unit-testing` atualizado para `6.0.0` e Firebase CLI para `16.0.0`.
+- A verificação no commit `f72ffeb` eliminou as vulnerabilidades altas e críticas encontradas anteriormente (0 altas, 0 críticas); restaram 7 moderadas na árvore de dependências da CLI/empacotamento.
+- A CI aplica correções não-breaking (`npm audit fix` sem `--force`) e bloqueia a entrega se houver vulnerabilidades altas ou críticas. As moderadas permanecem registradas para revisão; não se força downgrade ou mudança major automaticamente.
+
+## 8. Pendências para aprovação operacional
 
 1. Publicar as regras no projeto Firebase somente após revisão final e autorização explícita.
 2. Executar no Firestore real os probes de leitura/gravação, acesso privado permitido, acesso privado negado e acesso à área familiar.
