@@ -1,49 +1,69 @@
 # CUCS — Central Unificada de Checagem e Segurança
 
-**Estado:** estrutura central e testes locais implementados; aprovação operacional ainda pendente de infraestrutura e evidências reais.  
+**Estado atual:** estrutura e testes automatizados implementados; aprovação operacional ainda pendente de validação no Firestore de produção.  
 **Branch de trabalho:** `cucs/complete-central-checks`  
-**Regra de proteção:** não integrar esta branch à `main` nem liberar a integração Uber antes dos critérios de aprovação.
+**Proteção:** não mesclar esta branch nem publicar regras sem revisão e autorização explícita.
 
-## 1. Objetivo e princípio
-A CUCS é a camada transversal de diagnóstico, validação e bloqueio seguro do EdGastos. Ela não substitui Firebase Authentication, regras do Firestore, backups nem controles administrativos. Nenhuma checagem pode declarar sucesso apenas porque uma configuração foi informada: controles remotos exigem evidência produzida por adaptador real.
+## 1. Objetivo
 
-## 2. Domínios sob responsabilidade da CUCS
-1. **Identidade e acesso:** configuração Firebase, sessão autenticada e autorização explícita; negar por padrão quando a identidade não estiver comprovada.
-2. **Conectividade:** detectar indisponibilidade e impedir que falha de rede seja apresentada como gravação concluída.
-3. **Armazenamento local:** testar leitura/gravação de uma chave temporária e removê-la ao final.
-4. **Persistência remota:** health check isolado de escrita, leitura do mesmo valor e limpeza; nunca usar lançamento financeiro real como dado de teste.
-5. **Autorização do banco:** executar caso positivo (usuário autorizado) e negativo (usuário não autorizado); ambos são obrigatórios.
-6. **Integridade de registros:** validar campos e valores; detectar IDs duplicados.
-7. **Versão e migração:** identificar versão do esquema e comparar contagens de origem/destino antes de qualquer descarte da origem.
-8. **Jornadas Uber:** validar data real, horários, duração, odômetro e ganhos brutos.
-9. **Diagnóstico e evidências:** cada checagem retorna identificador, resultado, severidade, mensagem e evidência/código quando disponível.
+A CUCS é a camada transversal de diagnóstico, validação e bloqueio seguro do EdGastos. Ela não substitui Firebase Authentication, regras do Firestore, backups ou controles administrativos. Nenhuma checagem pode declarar sucesso apenas porque uma configuração foi informada: controles remotos exigem evidência produzida por adaptador real.
 
-## 3. Estados e comportamento seguro
+## 2. Controles cobertos
+
+1. **Identidade e acesso:** configuração Firebase, sessão autenticada e claims de autorização; negar por padrão quando a identidade não estiver comprovada.
+2. **Conectividade:** detectar indisponibilidade de rede.
+3. **Armazenamento local:** gravar, ler, comparar e remover uma chave temporária.
+4. **Persistência remota:** gravar, ler, comparar e remover documento temporário no Firestore, sem tocar em lançamentos financeiros.
+5. **Autorização:** testar acesso permitido e negado em dados privados e na área compartilhada da família.
+6. **Integridade:** validar campos e valores e detectar IDs duplicados.
+7. **Versão e migração:** validar versão do esquema e comparar contagens de origem/destino antes de qualquer descarte da origem.
+8. **Jornadas Uber:** validar data, horários, duração, odômetro e ganhos brutos.
+9. **Diagnóstico:** cada checagem retorna identificador, resultado, severidade e código de evidência quando disponível.
+
+## 3. Estados
+
 - **blocked:** falha em configuração essencial, sessão ou identidade autorizada; não permitir entrada.
 - **warning:** há controles sem evidência; não declarar a CUCS aprovada.
 - **ok:** todos os controles obrigatórios executados e aprovados. Não significa certificação externa nem garantia absoluta.
 
-## 4. Regras de migração e prevenção de perda
-- Preservar a origem durante a migração.
-- Comparar contagem e, no adaptador real, IDs/conteúdo entre origem e destino.
+## 4. Regras de segurança do Firestore
+
+O arquivo versionado `firestore.rules` aplica estas políticas:
+
+- `/users/{uid}/...`: somente o próprio UID com `edgastos_access=true`.
+- `/shared/{householdId}/...`: exige acesso EdGastos e claim `edgastos_household_id` igual ao identificador da família solicitado.
+- `/uber_jornadas/{journeyId}`: exige acesso EdGastos e claim de família `edgastos-familia`.
+- `/_cucs_healthchecks/{uid}/probes/{probeId}`: somente o próprio UID autorizado.
+
+As claims administrativas foram aplicadas e verificadas no Firebase Authentication para as duas contas autorizadas, com `edgastos_access=true` e `edgastos_household_id=edgastos-familia`. Isso **não** significa que as regras já estejam publicadas: a presença do arquivo no repositório não altera o Firestore ativo.
+
+## 5. Implementação e testes automatizados
+
+- Núcleo: `js/core/cucs.mjs`.
+- Integração com autenticação/entrada: `js/app.js`.
+- Adaptadores e probes isolados: `js/firebase-firestore.js`.
+- Regras versionadas: `firestore.rules`.
+- Testes do núcleo: `tests/cucs.test.mjs`.
+- Testes das regras no emulador: `tests/firestore-rules.test.mjs`.
+- CI: `.github/workflows/cucs-ci.yml`, executa os testes do núcleo e as regras no emulador Firestore em pull requests e atualizações de branches.
+
+Os testes do emulador cobrem dados privados por UID, compartilhamento entre duas identidades com a mesma claim familiar, negação para identidade sem claim e família diferente, jornadas Uber e probes CUCS. Esses testes são automatizados e não alteram o banco de produção.
+
+## 6. Prevenção de perda e migração
+
+- Preservar a origem durante qualquer migração.
+- Comparar contagens e, no adaptador real, IDs/conteúdo entre origem e destino.
 - Só marcar migração como concluída após leitura de conferência.
 - Só remover dados locais depois de confirmação explícita de integridade do destino e política de retenção definida.
 - Em falha, manter a origem intacta e registrar o erro; não repetir gravações cegamente.
-- A detecção de duplicidade por ID é uma proteção auxiliar; idempotência e transações precisam ser garantidas pelo adaptador remoto.
+- Detecção de duplicidade por ID é proteção auxiliar; idempotência e transações precisam ser garantidas pelo adaptador remoto.
 
-## 5. Integração e execução
-- Núcleo: `js/core/cucs.mjs`.
-- Integração atual com autenticação/entrada: `js/app.js`.
-- Validação de jornada Uber: `js/modules/uber.js`.
-- Testes: `tests/cucs.test.mjs`.
-- CI: `.github/workflows/cucs-ci.yml`, executa `node --test tests/cucs.test.mjs`.
+## 7. Pendências para aprovação operacional
 
-## 6. Regras Firestore e probes reais adicionados na branch\n- Regras versionadas em `firestore.rules`: dados privados sob `/users/{uid}/...` exigem `edgastos_access=true` e UID correspondente.\n- Coleção `/uber_jornadas/{journeyId}` é compartilhada entre as contas com `edgastos_access=true`; essa claim deve ser atribuída exclusivamente ao titular e a Davi. O modelo corresponde à integração Uber existente na PR #2.\n- Área compartilhada futura `/shared/{householdId}/...` exige `edgastos_access=true` e claim `edgastos_household_id=edgastos-familia`.\n- Coleção temporária `/_cucs_healthchecks/{uid}/probes/{probeId}` permite somente ao próprio usuário autorizado executar o teste isolado.\n- Adaptador `js/firebase-firestore.js` executa gravação, leitura, comparação e limpeza do probe; também testa escrita/leitura permitida no próprio UID e leitura negada em UID alheio.\n- `js/app.js` conecta os probes à auditoria após autenticação e confirmação da claim de acesso.\n- Testes de regras em emulador adicionados em `tests/firestore-rules.test.mjs`, executados pelo CI com `firebase emulators:exec`. Eles cobrem titular, Davi, UID alheio, identidade sem claim, área compartilhada, coleção Uber e probes CUCS.\n- As regras ainda precisam ser publicadas no projeto Firebase e testadas no ambiente real. A simples presença do arquivo no GitHub não altera as regras ativas.\n\n## 7. Pendências externas que impedem aprovação operacional
-- O repositório ainda não contém adaptador Firestore nem regras versionadas (`firestore.rules`).
-- Não foi executado health check real de leitura/gravação no projeto Firebase.
-- Não foram executados os testes reais positivo e negativo das regras do Firestore.
-- As claims de acesso autorizadas para o usuário e Davi ainda precisam ser provisionadas e testadas.
-- Não há evidência real de migração do histórico Uber para Firestore.
-- Falhas de rede, recuperação, concorrência e repetição precisam ser exercitadas contra o serviço real.
+1. Publicar as regras no projeto Firebase somente após revisão final e autorização explícita.
+2. Executar no Firestore real os probes de leitura/gravação, acesso privado permitido, acesso privado negado e acesso à área familiar.
+3. Comprovar a leitura dos mesmos dados compartilhados nas duas sessões reais (titular e Davi); o probe executado por uma única sessão não substitui essa verificação cruzada.
+4. Exercitar falhas de rede, recuperação, concorrência e repetição no serviço real.
+5. Validar separadamente eventual migração do histórico Uber; não há evidência de migração concluída nesta etapa.
 
-**Conclusão:** a arquitetura central e a camada automatizada de testes estão estruturadas, mas a CUCS deve permanecer em `warning` e o acesso protegido por negação padrão enquanto os controles remotos não tiverem evidência real. Não marcar como concluída/aprovada apenas por passar nos testes simulados.
+**Conclusão:** a CUCS permanece em `warning` até que as regras sejam publicadas de forma autorizada e os controles remotos tenham evidências reais. Testes aprovados no emulador não devem ser apresentados como aprovação de produção.
