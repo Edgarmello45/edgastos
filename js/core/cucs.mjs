@@ -2,7 +2,7 @@
 // Núcleo independente de infraestrutura: valida dados locais e coordena auditorias.
 // IMPORTANTE: a CUCS não substitui as regras do Firebase/Firestore, nem concede
 // autorização. Uma auditoria só pode aprovar controles remotos após um adaptador
-// real executar uma verificação de leitura/gravação sem alterar dados do usuário.
+// real executar verificações isoladas de leitura/gravação e autorização.
 
 export function checkLocalStorage(storage = globalThis.localStorage) {
   if (!storage) return { ok: false, code: "LOCAL_STORAGE_UNAVAILABLE" };
@@ -30,12 +30,8 @@ const validTime = value => /^([01]\d|2[0-3]):[0-5]\d$/.test(String(value || ""))
 
 export function validateUberJourney(record) {
   const fail = (code, message) => ({ ok: false, code, message });
-  if (!record || !validDate(record.date)) {
-    return fail("INVALID_DATE", "Informe uma data válida para a jornada.");
-  }
-  if (!validTime(record.start) || !validTime(record.end)) {
-    return fail("INVALID_TIME", "Informe os horários de início e término.");
-  }
+  if (!record || !validDate(record.date)) return fail("INVALID_DATE", "Informe uma data válida para a jornada.");
+  if (!validTime(record.start) || !validTime(record.end)) return fail("INVALID_TIME", "Informe os horários de início e término.");
   const kmStart = Number(record.kmStart);
   const kmEnd = Number(record.kmEnd);
   if (!Number.isFinite(kmStart) || !Number.isFinite(kmEnd) || kmStart < 0 || kmEnd < kmStart) {
@@ -59,11 +55,8 @@ export function validateUberJourney(record) {
 
 // Auditoria síncrona de pré-requisitos. "warning" nunca equivale a aprovação.
 export function runCucsCheck({
-  configured = false,
-  user = null,
-  online = true,
-  localStorageAvailable = false,
-  remotePersistenceConfigured = false,
+  configured = false, user = null, online = true,
+  localStorageAvailable = false, remotePersistenceConfigured = false,
   authorizationRulesVerified = false
 } = {}) {
   const checks = [
@@ -83,17 +76,12 @@ export function runCucsCheck({
   };
 }
 
-// Auditoria assíncrona: exige evidência fornecida por adaptadores reais.
-// O adaptador remoto deve executar um health check isolado, sem tocar em dados
-// financeiros reais. Sem adaptador, o resultado permanece pendente.
+// Auditoria assíncrona: exige evidência dos adaptadores reais.
+// A falta de qualquer caso positivo/negativo mantém o estado em warning.
 export async function runCucsAudit({
-  configured = false,
-  user = null,
-  authorized = false,
+  configured = false, user = null, authorized = false,
   online = typeof navigator === "undefined" || typeof navigator.onLine !== "boolean" ? true : navigator.onLine,
-  storage = globalThis.localStorage,
-  persistence = null,
-  authorizationProbe = null
+  storage = globalThis.localStorage, persistence = null, authorizationProbe = null
 } = {}) {
   const checks = [];
   const add = (id, ok, level, message, evidence = null) =>
@@ -101,7 +89,7 @@ export async function runCucsAudit({
 
   add("firebase_config", configured, "block", configured ? "Configuração Firebase presente." : "Configuração Firebase ausente.");
   add("authenticated_session", Boolean(user && user.uid), "block", user && user.uid ? "Sessão autenticada." : "Nenhuma sessão autenticada.");
-  add("authorized_identity", Boolean(authorized), "block", authorized ? "Identidade reconhecida como autorizada pelo controle de acesso." : "Identidade não comprovada como autorizada.");
+  add("authorized_identity", Boolean(authorized), "block", authorized ? "Identidade e grupo familiar autorizados." : "Identidade ou grupo familiar não comprovado.");
   add("connectivity", online, "warning", online ? "Conectividade detectada." : "Sem conexão de rede.");
 
   const local = checkLocalStorage(storage);
@@ -109,9 +97,8 @@ export async function runCucsAudit({
 
   let persistenceResult = null;
   if (persistence && typeof persistence.healthCheck === "function") {
-    try {
-      persistenceResult = await persistence.healthCheck(user);
-    } catch (error) {
+    try { persistenceResult = await persistence.healthCheck(user); }
+    catch (error) {
       persistenceResult = { ok: false, code: "REMOTE_HEALTH_CHECK_FAILED", message: String(error?.message || "Falha no teste remoto.") };
     }
   }
@@ -125,19 +112,23 @@ export async function runCucsAudit({
 
   let authorizationResult = null;
   if (typeof authorizationProbe === "function" && user?.uid) {
-    try {
-      authorizationResult = await authorizationProbe(user);
-    } catch (error) {
+    try { authorizationResult = await authorizationProbe(user); }
+    catch (error) {
       authorizationResult = { ok: false, code: "AUTHORIZATION_PROBE_FAILED", message: String(error?.message || "Falha no teste de autorização.") };
     }
   }
+  const authorizationOk = authorizationResult?.ok === true
+    && authorizationResult?.allowedCase === true
+    && authorizationResult?.deniedCase === true
+    && authorizationResult?.sharedAllowedCase === true
+    && authorizationResult?.householdDeniedCase === true;
   add(
     "authorization_rules",
-    authorizationResult?.ok === true && authorizationResult?.allowedCase === true && authorizationResult?.deniedCase === true,
+    authorizationOk,
     "warning",
-    authorizationResult?.ok === true && authorizationResult?.allowedCase === true && authorizationResult?.deniedCase === true
-      ? "Testes de acesso permitido e negado aprovados."
-      : "Regras de autorização não foram comprovadas com testes positivo e negativo.",
+    authorizationOk
+      ? "Acesso privado, compartilhado e negações por UID/grupo familiar verificados nesta sessão."
+      : "Regras privadas e de grupo familiar não foram comprovadas com testes positivo e negativo.",
     authorizationResult?.code || null
   );
 
@@ -155,13 +146,9 @@ export async function runCucsAudit({
   };
 }
 
-
 // Verificações reutilizáveis para qualquer módulo financeiro.
-// Não inferem perda de dados: exigem snapshots/contagens fornecidos pelo adaptador.
 export function detectDuplicateRecords(records, idField = "id") {
-  if (!Array.isArray(records)) {
-    return { ok: false, code: "INVALID_RECORD_COLLECTION", duplicates: [] };
-  }
+  if (!Array.isArray(records)) return { ok: false, code: "INVALID_RECORD_COLLECTION", duplicates: [] };
   const seen = new Set();
   const duplicates = [];
   for (const record of records) {
@@ -180,19 +167,12 @@ export function detectDuplicateRecords(records, idField = "id") {
 
 export function validateRecordVersion(record, currentVersion = 1, versionField = "schemaVersion") {
   const version = Number(record?.[versionField]);
-  if (!Number.isInteger(currentVersion) || currentVersion < 1) {
-    return { ok: false, code: "INVALID_CURRENT_SCHEMA_VERSION" };
-  }
-  if (!Number.isInteger(version) || version < 1) {
-    return { ok: false, code: "MISSING_OR_INVALID_SCHEMA_VERSION" };
-  }
-  if (version > currentVersion) {
-    return { ok: false, code: "FUTURE_SCHEMA_VERSION", version, currentVersion };
-  }
+  if (!Number.isInteger(currentVersion) || currentVersion < 1) return { ok: false, code: "INVALID_CURRENT_SCHEMA_VERSION" };
+  if (!Number.isInteger(version) || version < 1) return { ok: false, code: "MISSING_OR_INVALID_SCHEMA_VERSION" };
+  if (version > currentVersion) return { ok: false, code: "FUTURE_SCHEMA_VERSION", version, currentVersion };
   return { ok: true, code: version === currentVersion ? "SCHEMA_VERSION_CURRENT" : "SCHEMA_VERSION_OLDER", version, currentVersion };
 }
 
-// Compara snapshots de origem/destino durante migrações sem apagar a origem.
 // Igualdade de contagem é necessária, mas não substitui comparação de conteúdo.
 export function compareMigrationCounts(sourceCount, destinationCount) {
   const valid = Number.isInteger(sourceCount) && sourceCount >= 0 &&
@@ -201,8 +181,6 @@ export function compareMigrationCounts(sourceCount, destinationCount) {
   return {
     ok: sourceCount === destinationCount,
     code: sourceCount === destinationCount ? "MIGRATION_COUNTS_MATCH" : "MIGRATION_COUNT_MISMATCH",
-    sourceCount,
-    destinationCount,
-    difference: destinationCount - sourceCount
+    sourceCount, destinationCount, difference: destinationCount - sourceCount
   };
 }
