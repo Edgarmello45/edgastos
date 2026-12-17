@@ -129,7 +129,16 @@ export async function runCucsAudit({
     authorizationOk
       ? "Acesso privado, compartilhado e negações por UID/grupo familiar verificados nesta sessão."
       : "Regras privadas e de grupo familiar não foram comprovadas com testes positivo e negativo.",
-    authorizationResult?.code || null
+    authorizationResult
+      ? [
+          authorizationResult.code || "NO_CODE",
+          "stage=" + (authorizationResult.failedStage || "none"),
+          "private_allowed=" + Boolean(authorizationResult.allowedCase),
+          "private_denied=" + Boolean(authorizationResult.deniedCase),
+          "shared_allowed=" + Boolean(authorizationResult.sharedAllowedCase),
+          "household_denied=" + Boolean(authorizationResult.householdDeniedCase)
+        ].join(";")
+      : "AUTHORIZATION_PROBE_NOT_RUN"
   );
 
   const blocked = checks.some(item => item.level === "block" && !item.ok);
