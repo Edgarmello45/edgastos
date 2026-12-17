@@ -1,6 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { checkLocalStorage, validateUberJourney, runCucsCheck, runCucsAudit } from "../js/core/cucs.mjs";
+import {
+  checkLocalStorage,
+  validateUberJourney,
+  runCucsCheck,
+  runCucsAudit,
+  detectDuplicateRecords,
+  validateRecordVersion,
+  compareMigrationCounts
+} from "../js/core/cucs.mjs";
 
 test("CUCS bloqueia sem configuração e sessão", () => {
   const result = runCucsCheck({ configured: false, user: null });
@@ -121,14 +129,12 @@ test("CUCS detecta IDs duplicados sem alterar os registros", () => {
 });
 
 test("CUCS valida versão de esquema e bloqueia versões futuras", () => {
-  const { validateRecordVersion } = await import("../js/core/cucs.mjs");
   assert.equal(validateRecordVersion({ schemaVersion: 1 }, 2).ok, true);
   assert.equal(validateRecordVersion({ schemaVersion: 3 }, 2).code, "FUTURE_SCHEMA_VERSION");
   assert.equal(validateRecordVersion({}, 2).ok, false);
 });
 
 test("CUCS compara contagens de migração e sinaliza divergência", () => {
-  const { compareMigrationCounts } = await import("../js/core/cucs.mjs");
   assert.equal(compareMigrationCounts(8, 8).ok, true);
   assert.equal(compareMigrationCounts(8, 7).code, "MIGRATION_COUNT_MISMATCH");
   assert.equal(compareMigrationCounts(-1, 0).ok, false);
