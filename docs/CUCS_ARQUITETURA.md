@@ -1,8 +1,8 @@
 # CUCS — Central Unificada de Checagem e Segurança
 
 **Estado atual:** estrutura e testes automatizados implementados; regras Firestore publicadas em produção; aprovação operacional ainda pendente dos probes reais, verificação cruzada de duas contas e testes de recuperação.  
-**Branch de trabalho:** `cucs/complete-central-checks`  
-**Proteção:** não considerar o site atualizado enquanto o Hosting não receber esta versão; não mesclar nem publicar o Hosting sem revisão.
+**Branch de trabalho:** `cucs/automated-test-identity`  
+**Publicação:** a versão CUCS está publicada no Firebase Hosting; os testes de identidade descartável descritos abaixo rodam somente nos emuladores.
 
 ## 1. Objetivo
 
@@ -45,9 +45,10 @@ As claims administrativas foram aplicadas e verificadas no Firebase Authenticati
 - Regras versionadas: `firestore.rules`.
 - Testes do núcleo: `tests/cucs.test.mjs`.
 - Testes das regras no emulador: `tests/firestore-rules.test.mjs`.
-- CI: `.github/workflows/cucs-ci.yml`, executa os testes do núcleo e as regras no emulador Firestore em pull requests e atualizações de branches.
+- Testes de autenticação: `tests/auth-emulator.test.mjs`, cria uma identidade descartável no Firebase Authentication Emulator, autentica, encerra a sessão e remove a conta ao final.
+- CI: `.github/workflows/cucs-ci.yml`, executa os testes do núcleo, autenticação no Auth Emulator e regras no Firestore Emulator em pull requests e atualizações de branches.
 
-Os testes do emulador cobrem dados privados por UID, compartilhamento entre duas identidades com a mesma claim familiar, negação para identidade sem claim e família diferente, jornadas Uber e probes CUCS. Esses testes são automatizados e não alteram o banco de produção.
+Os testes dos emuladores cobrem criação/login/logout de identidade descartável, dados privados por UID, compartilhamento entre duas identidades com a mesma claim familiar, negação para identidade sem claim e família diferente, jornadas Uber e probes CUCS. Esses testes são automatizados e não alteram o Firebase de produção. A identidade de teste é efêmera e não possui senha nem conta permanente.
 
 ## 6. Prevenção de perda e migração
 
@@ -67,11 +68,11 @@ Os testes do emulador cobrem dados privados por UID, compartilhamento entre duas
 
 ## 8. Pendências para aprovação operacional
 
-1. Publicar a versão CUCS do aplicativo no Firebase Hosting após revisão e validação do build; até lá, a URL pública pode continuar servindo a versão anterior.
+1. Confirmar, na sessão real do aplicativo publicado, que os probes Firestore retornam evidências positivas e que os documentos temporários são removidos.
 2. Executar no Firestore real os probes de leitura/gravação, acesso privado permitido, acesso privado negado e acesso à área familiar, usando a versão CUCS publicada.
 3. Comprovar a leitura dos mesmos dados compartilhados nas duas sessões reais (titular e Davi); o probe executado por uma única sessão não substitui essa verificação cruzada.
 4. Exercitar falhas de rede, recuperação, concorrência e repetição no serviço real.
 5. Validar separadamente eventual migração do histórico Uber; não há evidência de migração concluída nesta etapa.
-6. Diagnosticar o login com o código técnico seguro (`auth/...`) introduzido no commit `01c3ff3`; esse código ainda precisa ser observado no site com a versão de diagnóstico publicada.
+6. Observar os códigos técnicos seguros (`auth/...`) durante login real, caso haja falha.
 
-**Conclusão:** as regras Firestore estão publicadas, mas a CUCS permanece sem aprovação operacional (`warning`) até que a versão do aplicativo seja publicada no Hosting e os controles remotos e cruzados tenham evidências reais. Testes aprovados no emulador não devem ser apresentados como aprovação de produção.
+**Conclusão:** as regras Firestore e a versão CUCS do aplicativo estão publicadas. A CUCS permanece sem aprovação operacional (`warning`) até que os controles remotos e cruzados tenham evidências reais. Testes aprovados no emulador não devem ser apresentados como aprovação de produção.
