@@ -48,7 +48,7 @@ As claims administrativas foram aplicadas e verificadas no Firebase Authenticati
 - Testes de autenticação: `tests/auth-emulator.test.mjs`, cria uma identidade descartável no Firebase Authentication Emulator, autentica, encerra a sessão e remove a conta ao final.
 - CI: `.github/workflows/cucs-ci.yml`, executa os testes do núcleo, autenticação no Auth Emulator e regras no Firestore Emulator em pull requests e atualizações de branches.
 
-Os testes dos emuladores cobrem criação/login/logout de identidade descartável, dados privados por UID, compartilhamento entre duas identidades com a mesma claim familiar, negação para identidade sem claim e família diferente, jornadas Uber e probes CUCS. Esses testes são automatizados e não alteram o Firebase de produção. A identidade de teste é efêmera e não possui senha nem conta permanente.
+Os testes dos emuladores cobrem criação/login/logout de identidade descartável; dados privados com leitura, criação, alteração e exclusão por UID; dados compartilhados com operações permitidas e negadas por família; jornadas Uber com leitura e escrita autorizadas/negadas; probes CUCS com ciclo completo e confirmação de limpeza; e identidade sem claims. Esses testes são automatizados e não alteram o Firebase de produção. A identidade de teste é efêmera e não possui senha nem conta permanente.
 
 ## 6. Prevenção de perda e migração
 
