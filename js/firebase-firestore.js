@@ -7,6 +7,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore.js";
 import { auth, configured } from "./firebase.js";
 
+const REQUIRED_HOUSEHOLD_ID = "edgastos-familia";
 export const db = configured && auth ? getFirestore(auth.app) : null;
 
 function newProbeId() {
@@ -58,30 +59,52 @@ export function createFirestorePersistenceProbe(database = db) {
   };
 }
 
-// Testa escrita/leitura na área privada do próprio usuário e confirma que
-// a leitura da área de outro UID é negada pelas regras publicadas.
+// Testa permissões privadas e de household na sessão atual.
+// A verificação cruzada entre duas sessões reais também é exigida antes da aprovação.
 export function createFirestoreAuthorizationProbe(database = db) {
   return async user => {
     if (!database || !user?.uid) {
       return { ok: false, code: "FIRESTORE_OR_USER_UNAVAILABLE" };
     }
-    const ownRef = doc(database, "users", user.uid, "cucs_probes", newProbeId());
+
+    const probeId = newProbeId();
+    const ownRef = doc(database, "users", user.uid, "cucs_probes", probeId);
     const foreignRef = doc(database, "users", "__cucs_forbidden_probe__", "cucs_probes", "denied-read");
+    const sharedRef = doc(database, "shared", REQUIRED_HOUSEHOLD_ID, "_cucs_probes", user.uid + "-" + probeId);
+    const foreignHouseholdRef = doc(database, "shared", "__cucs_forbidden_household__", "_cucs_probes", "denied-read");
+
     let ownWriteCompleted = false;
+    let sharedWriteCompleted = false;
     let allowedCase = false;
     let deniedCase = false;
+    let sharedAllowedCase = false;
+    let householdDeniedCase = false;
     let errorResult = null;
+
     try {
       const nonce = newProbeId();
       await setDoc(ownRef, { nonce, purpose: "cucs-authorization-probe" });
       ownWriteCompleted = true;
       const ownSnapshot = await getDoc(ownRef);
       allowedCase = ownSnapshot.exists() && ownSnapshot.data().nonce === nonce;
+
       try {
         await getDoc(foreignRef);
         deniedCase = false;
       } catch (error) {
         deniedCase = error?.code === "permission-denied";
+      }
+
+      await setDoc(sharedRef, { nonce, createdBy: user.uid, purpose: "cucs-household-authorization-probe" });
+      sharedWriteCompleted = true;
+      const sharedSnapshot = await getDoc(sharedRef);
+      sharedAllowedCase = sharedSnapshot.exists() && sharedSnapshot.data().nonce === nonce;
+
+      try {
+        await getDoc(foreignHouseholdRef);
+        householdDeniedCase = false;
+      } catch (error) {
+        householdDeniedCase = error?.code === "permission-denied";
       }
     } catch (error) {
       errorResult = {
@@ -90,23 +113,36 @@ export function createFirestoreAuthorizationProbe(database = db) {
         message: String(error?.message || "Falha no teste das regras.")
       };
     }
+
+    const cleanupErrors = [];
     if (ownWriteCompleted) {
-      try {
-        await deleteDoc(ownRef);
-      } catch (error) {
-        return {
-          ok: false, allowedCase, deniedCase,
-          code: "FIRESTORE_AUTHZ_PROBE_CLEANUP_FAILED",
-          message: String(error?.message || "Não foi possível remover o documento temporário.")
-        };
-      }
+      try { await deleteDoc(ownRef); }
+      catch (error) { cleanupErrors.push(String(error?.message || "Falha ao remover probe privado.")); }
     }
-    if (errorResult) return { ...errorResult, allowedCase, deniedCase };
+    if (sharedWriteCompleted) {
+      try { await deleteDoc(sharedRef); }
+      catch (error) { cleanupErrors.push(String(error?.message || "Falha ao remover probe compartilhado.")); }
+    }
+
+    if (cleanupErrors.length) {
+      return {
+        ok: false, allowedCase, deniedCase, sharedAllowedCase, householdDeniedCase,
+        code: "FIRESTORE_AUTHZ_PROBE_CLEANUP_FAILED",
+        message: cleanupErrors.join(" ")
+      };
+    }
+    if (errorResult) {
+      return { ...errorResult, allowedCase, deniedCase, sharedAllowedCase, householdDeniedCase };
+    }
+
+    const ok = allowedCase && deniedCase && sharedAllowedCase && householdDeniedCase;
     return {
-      ok: allowedCase && deniedCase,
+      ok,
       allowedCase,
       deniedCase,
-      code: allowedCase && deniedCase ? "FIRESTORE_AUTHZ_ALLOW_DENY_OK" : "FIRESTORE_AUTHZ_TEST_INCOMPLETE"
+      sharedAllowedCase,
+      householdDeniedCase,
+      code: ok ? "FIRESTORE_AUTHZ_PRIVATE_AND_HOUSEHOLD_OK" : "FIRESTORE_AUTHZ_TEST_INCOMPLETE"
     };
   };
 }
