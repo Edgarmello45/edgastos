@@ -23,10 +23,12 @@ jobs:
         run: npm install
       - name: Check JavaScript syntax
         run: find js -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
-      - name: Report dependency vulnerabilities
+      - name: Apply non-breaking dependency security updates
+        run: npm audit fix --no-fund --no-progress
+      - name: Report and enforce dependency security baseline
         run: |
           npm audit --json > npm-audit.json || true
-          node --input-type=commonjs -e 'const a=require("./npm-audit.json"); const v=a.metadata?.vulnerabilities || {}; console.log("Dependency audit:", JSON.stringify(v)); for (const [name,item] of Object.entries(a.vulnerabilities || {})) { const advisories=(item.via || []).filter(x => typeof x === "object").map(x => ({title:x.title,severity:x.severity,range:x.range,url:x.url})); console.log(JSON.stringify({name,severity:item.severity,direct:item.isDirect,range:item.range,fixAvailable:item.fixAvailable,advisories})); }'
+          node --input-type=commonjs -e 'const a=require("./npm-audit.json"); const v=a.metadata?.vulnerabilities || {}; console.log("Dependency audit:", JSON.stringify(v)); for (const [name,item] of Object.entries(a.vulnerabilities || {})) { const advisories=(item.via || []).filter(x => typeof x === "object").map(x => ({title:x.title,severity:x.severity,range:x.range,url:x.url})); console.log(JSON.stringify({name,severity:item.severity,direct:item.isDirect,range:item.range,fixAvailable:item.fixAvailable,advisories})); } if ((v.high || 0) > 0 || (v.critical || 0) > 0) { console.error("CUCS CI blocked: high or critical dependency vulnerabilities remain."); process.exit(1); }'
       - name: Run CUCS unit tests
         run: npm run test:cucs
       - name: Run Firestore Rules tests in emulator
