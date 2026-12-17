@@ -8,8 +8,8 @@ import {
 } from "./firebase.js";
 
 import { initializeUber } from "./modules/uber.js";
-import { runCucsAudit } from "./core/cucs.mjs?v=cucs-20261217-3";
-import { createFirestorePersistenceProbe, createFirestoreAuthorizationProbe } from "./firebase-firestore.js?v=cucs-20261217-3";
+import { runCucsAudit } from "./core/cucs.mjs?v=cucs-20261217-4";
+import { createFirestorePersistenceProbe, createFirestoreAuthorizationProbe } from "./firebase-firestore.js?v=cucs-20261217-4";
 
 const REQUIRED_HOUSEHOLD_ID = "edgastos-familia";
 const login = document.getElementById("login");
@@ -23,7 +23,6 @@ if (configured) {
     let authorized = false;
     if (user) {
       try {
-        // Force refresh so newly provisioned administrative claims are not stale.
         const token = await user.getIdTokenResult(true);
         authorized = token.claims.edgastos_access === true
           && token.claims.edgastos_household_id === REQUIRED_HOUSEHOLD_ID;
@@ -49,7 +48,12 @@ if (configured) {
     const status = document.getElementById("cucsStatus");
     if (status && user) {
       const pending = report.checks.filter(check => !check.ok);
-      const evidence = pending.map(check => check.id + "=" + (check.evidence || "NO_EVIDENCE")).join(" | ");
+      const evidence = pending.map(check => {
+        const detail = typeof check.evidence === "string"
+          ? check.evidence
+          : check.evidence ? JSON.stringify(check.evidence) : "NO_EVIDENCE";
+        return check.id + "=" + detail;
+      }).join(" | ");
       status.textContent = "CUCS: " + report.summary + (evidence ? " Diagnóstico: " + evidence : "");
       status.className = "cucs-status " + report.status;
     }
@@ -80,7 +84,6 @@ document.getElementById("loginBtn").onclick = async () => {
   try {
     await signInWithEmailAndPassword(auth, email(), password());
   } catch (e) {
-    // Exibe somente o código técnico do Firebase; nunca expõe senha ou token.
     const code = typeof e?.code === "string" ? e.code : "auth/unknown";
     err.textContent = "Falha de autenticação (" + code + ").";
   }

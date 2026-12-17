@@ -37,9 +37,7 @@
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z"/>
         </svg>
-        <input id="email" type="email"
-          autocomplete="username"
-          placeholder="seuemail@exemplo.com">
+        <input id="email" type="email" autocomplete="username" placeholder="seuemail@exemplo.com">
       </div>
 
       <label class="field" for="password">Senha</label>
@@ -48,9 +46,7 @@
           <rect x="4" y="10" width="16" height="11" rx="2"/>
           <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
         </svg>
-        <input id="password" type="password"
-          autocomplete="current-password"
-          placeholder="Sua senha">
+        <input id="password" type="password" autocomplete="current-password" placeholder="Sua senha">
       </div>
 
       <button id="loginBtn" class="primary login-submit">
@@ -60,10 +56,7 @@
         <span>Entrar</span>
       </button>
 
-      <button id="registerBtn" class="login-register">
-        Criar minha conta
-      </button>
-
+      <button id="registerBtn" class="login-register">Criar minha conta</button>
       <div id="loginError" class="error" role="alert"></div>
     </div>
 
@@ -95,83 +88,46 @@
 <button class="tile" data-area="Cartões"><span class="emoji">💳</span><strong>Cartões</strong><small>Faturas, compras e parcelas</small></button>
 <button class="tile" data-area="Resumo geral"><span class="emoji">📊</span><strong>Resumo geral</strong><small>Visão consolidada das áreas</small></button>
 </section>
-  <section id="uberScreen" style="display:none;padding:16px">
+<section id="uberScreen" style="display:none;padding:16px">
   <button id="backUber">← Voltar ao painel</button>
-
   <h2>🚘 Controle Uber</h2>
   <p>Registro diário da jornada de trabalho</p>
-
   <h3>1. Jornada</h3>
-
-  <label>Data do trabalho</label>
-  <input type="date" id="uberDate">
-
+  <label>Data do trabalho</label><input type="date" id="uberDate">
   <label>Horário de início</label>
   <div style="display:flex;gap:10px;align-items:center">
-  <select id="uberStartHour" style="flex:1;padding:14px;border-radius:12px">
-    <option value="">Hora</option>
-  </select>
-  <strong>:</strong>
-  <select id="uberStartMinute" style="flex:1;padding:14px;border-radius:12px">
-    <option value="">Minuto</option>
-  </select>
-</div>
-<input type="hidden" id="uberStart">
-    <button type="button" id="startJourney"
-style="width:100%;padding:14px;margin-top:10px;background:#176b3a;color:white;border:0;border-radius:12px;font-size:16px">
-  ▶ Iniciar jornada
-</button>
-
+    <select id="uberStartHour" style="flex:1;padding:14px;border-radius:12px"><option value="">Hora</option></select>
+    <strong>:</strong>
+    <select id="uberStartMinute" style="flex:1;padding:14px;border-radius:12px"><option value="">Minuto</option></select>
+  </div>
+  <input type="hidden" id="uberStart">
+  <button type="button" id="startJourney" style="width:100%;padding:14px;margin-top:10px;background:#176b3a;color:white;border:0;border-radius:12px;font-size:16px">▶ Iniciar jornada</button>
   <label>Horário de término</label>
   <div style="display:flex;gap:10px;align-items:center">
-  <select id="uberEndHour" style="flex:1;padding:14px;border-radius:12px">
-    <option value="">Hora</option>
-  </select>
-  <strong>:</strong>
-  <select id="uberEndMinute" style="flex:1;padding:14px;border-radius:12px">
-    <option value="">Minuto</option>
-  </select>
-</div>
-<input type="hidden" id="uberEnd">
-    <button type="button" id="endJourney"
-style="width:100%;padding:14px;margin-top:10px;background:#176b3a;color:white;border:0;border-radius:12px;font-size:16px">
-  ■ Encerrar jornada
-    </button>
-
+    <select id="uberEndHour" style="flex:1;padding:14px;border-radius:12px"><option value="">Hora</option></select>
+    <strong>:</strong>
+    <select id="uberEndMinute" style="flex:1;padding:14px;border-radius:12px"><option value="">Minuto</option></select>
+  </div>
+  <input type="hidden" id="uberEnd">
+  <button type="button" id="endJourney" style="width:100%;padding:14px;margin-top:10px;background:#176b3a;color:white;border:0;border-radius:12px;font-size:16px">■ Encerrar jornada</button>
   <h3>2. Quilometragem</h3>
-
-  <label>Odômetro inicial (km)</label>
-  <input type="number" id="uberKmStart" min="0">
-
-  <label>Odômetro final (km)</label>
-  <input type="number" id="uberKmEnd" min="0">
-
+  <label>Odômetro inicial (km)</label><input type="number" id="uberKmStart" min="0">
+  <label>Odômetro final (km)</label><input type="number" id="uberKmEnd" min="0">
   <h3>3. Ganhos brutos</h3>
-
-  <label>Ganhos Uber (R$)</label>
-  <input type="number" id="gainUber" min="0" step="0.01">
-
-  <label>Ganhos 99 (R$)</label>
-  <input type="number" id="gain99" min="0" step="0.01">
-
-  <label>Ganhos Particular (R$)</label>
-  <input type="number" id="gainPrivate" min="0" step="0.01">
-
+  <label>Ganhos Uber (R$)</label><input type="number" id="gainUber" min="0" step="0.01">
+  <label>Ganhos 99 (R$)</label><input type="number" id="gain99" min="0" step="0.01">
+  <label>Ganhos Particular (R$)</label><input type="number" id="gainPrivate" min="0" step="0.01">
   <h3>Resumo automático</h3>
-
   <p>Ganho bruto: <strong id="grossTotal">R$ 0,00</strong></p>
   <p>Quilômetros rodados: <strong id="kmTotal">0 km</strong></p>
   <p>Horas trabalhadas: <strong id="hoursTotal">0 h</strong></p>
   <p>Ganho por km: <strong id="perKm">R$ 0,00</strong></p>
   <p>Ganho por hora: <strong id="perHour">R$ 0,00</strong></p>
-
   <button id="saveUber">Salvar jornada</button>
-
   <h3>Histórico de jornadas</h3>
   <div id="uberHistory">Nenhuma jornada cadastrada.</div>
 </section>
 <div class="foot">EdGastos • Primeira versão em construção</div></div></main>
 
-<script type="module" src="./js/app.js?v=cucs-20261217-3"></script>
-
+<script type="module" src="./js/app.js?v=cucs-20261217-4"></script>
 </body></html>

@@ -1,8 +1,6 @@
 // CUCS — Central Unificada de Checagem e Segurança do EdGastos
 // Núcleo independente de infraestrutura: valida dados locais e coordena auditorias.
-// IMPORTANTE: a CUCS não substitui as regras do Firebase/Firestore, nem concede
-// autorização. Uma auditoria só pode aprovar controles remotos após um adaptador
-// real executar verificações isoladas de leitura/gravação e autorização.
+// A CUCS não substitui as regras do Firebase/Firestore nem concede autorização.
 
 export function checkLocalStorage(storage = globalThis.localStorage) {
   if (!storage) return { ok: false, code: "LOCAL_STORAGE_UNAVAILABLE" };
@@ -53,7 +51,6 @@ export function validateUberJourney(record) {
   };
 }
 
-// Auditoria síncrona de pré-requisitos. "warning" nunca equivale a aprovação.
 export function runCucsCheck({
   configured = false, user = null, online = true,
   localStorageAvailable = false, remotePersistenceConfigured = false,
@@ -76,8 +73,6 @@ export function runCucsCheck({
   };
 }
 
-// Auditoria assíncrona: exige evidência dos adaptadores reais.
-// A falta de qualquer caso positivo/negativo mantém o estado em warning.
 export async function runCucsAudit({
   configured = false, user = null, authorized = false,
   online = typeof navigator === "undefined" || typeof navigator.onLine !== "boolean" ? true : navigator.onLine,
@@ -99,7 +94,7 @@ export async function runCucsAudit({
   if (persistence && typeof persistence.healthCheck === "function") {
     try { persistenceResult = await persistence.healthCheck(user); }
     catch (error) {
-      persistenceResult = { ok: false, code: "REMOTE_HEALTH_CHECK_FAILED", message: String(error?.message || "Falha no teste remoto.") };
+      persistenceResult = { ok: false, code: "REMOTE_HEALTH_CHECK_FAILED", errorCode: String(error?.code || "unknown") };
     }
   }
   add(
@@ -107,14 +102,14 @@ export async function runCucsAudit({
     persistenceResult?.ok === true,
     "warning",
     persistenceResult?.ok === true ? "Teste isolado de leitura/gravação remota aprovado." : "Persistência remota sem evidência válida de leitura/gravação.",
-    persistenceResult?.code || null
+    persistenceResult ? JSON.stringify(persistenceResult) : "REMOTE_HEALTH_CHECK_NOT_RUN"
   );
 
   let authorizationResult = null;
   if (typeof authorizationProbe === "function" && user?.uid) {
     try { authorizationResult = await authorizationProbe(user); }
     catch (error) {
-      authorizationResult = { ok: false, code: "AUTHORIZATION_PROBE_FAILED", message: String(error?.message || "Falha no teste de autorização.") };
+      authorizationResult = { ok: false, code: "AUTHORIZATION_PROBE_FAILED", errorCode: String(error?.code || "unknown"), message: String(error?.message || "Falha no teste de autorização.") };
     }
   }
   const authorizationOk = authorizationResult?.ok === true
@@ -136,7 +131,11 @@ export async function runCucsAudit({
           "private_allowed=" + Boolean(authorizationResult.allowedCase),
           "private_denied=" + Boolean(authorizationResult.deniedCase),
           "shared_allowed=" + Boolean(authorizationResult.sharedAllowedCase),
-          "household_denied=" + Boolean(authorizationResult.householdDeniedCase)
+          "household_denied=" + Boolean(authorizationResult.householdDeniedCase),
+          "private_denied_read_code=" + (authorizationResult.deniedReadCode || "NOT_REPORTED"),
+          "household_denied_read_code=" + (authorizationResult.householdDeniedReadCode || "NOT_REPORTED"),
+          "failed_assertions=" + ((authorizationResult.failedAssertions || []).join(",") || "none"),
+          "error_code=" + (authorizationResult.errorCode || "none")
         ].join(";")
       : "AUTHORIZATION_PROBE_NOT_RUN"
   );
@@ -155,7 +154,6 @@ export async function runCucsAudit({
   };
 }
 
-// Verificações reutilizáveis para qualquer módulo financeiro.
 export function detectDuplicateRecords(records, idField = "id") {
   if (!Array.isArray(records)) return { ok: false, code: "INVALID_RECORD_COLLECTION", duplicates: [] };
   const seen = new Set();
@@ -182,7 +180,6 @@ export function validateRecordVersion(record, currentVersion = 1, versionField =
   return { ok: true, code: version === currentVersion ? "SCHEMA_VERSION_CURRENT" : "SCHEMA_VERSION_OLDER", version, currentVersion };
 }
 
-// Igualdade de contagem é necessária, mas não substitui comparação de conteúdo.
 export function compareMigrationCounts(sourceCount, destinationCount) {
   const valid = Number.isInteger(sourceCount) && sourceCount >= 0 &&
     Number.isInteger(destinationCount) && destinationCount >= 0;
