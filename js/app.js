@@ -78,7 +78,9 @@ document.getElementById("loginBtn").onclick = async () => {
   try {
     await signInWithEmailAndPassword(auth, email(), password());
   } catch (e) {
-    err.textContent = "Não foi possível entrar. Confira o e-mail e a senha.";
+    // Exibe somente o código técnico do Firebase; nunca expõe senha ou token.
+    const code = typeof e?.code === "string" ? e.code : "auth/unknown";
+    err.textContent = "Falha de autenticação (" + code + ").";
   }
 };
 
