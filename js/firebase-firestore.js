@@ -6,6 +6,7 @@ import {
   deleteDoc
 } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { auth, configured } from "./firebase.js";
+import { isFirestorePermissionDenied } from "./core/firestore-errors.mjs";
 
 const REQUIRED_HOUSEHOLD_ID = "edgastos-familia";
 export const db = configured && auth ? getFirestore(auth.app) : null;
@@ -13,6 +14,10 @@ export const db = configured && auth ? getFirestore(auth.app) : null;
 function newProbeId() {
   return globalThis.crypto?.randomUUID?.()
     || ("probe-" + Math.random().toString(36).slice(2) + "-" + Date.now());
+}
+
+function errorCode(error) {
+  return String(error?.code || "unknown");
 }
 
 // Health check real e isolado: grava, lê, compara e remove um documento
@@ -39,7 +44,8 @@ export function createFirestorePersistenceProbe(database = db) {
       } catch (error) {
         result = {
           ok: false,
-          code: error?.code === "permission-denied" ? "FIRESTORE_PERMISSION_DENIED" : "FIRESTORE_HEALTH_CHECK_FAILED",
+          code: isFirestorePermissionDenied(error) ? "FIRESTORE_PERMISSION_DENIED" : "FIRESTORE_HEALTH_CHECK_FAILED",
+          errorCode: errorCode(error),
           message: String(error?.message || "Falha no teste do Firestore.")
         };
       }
@@ -50,6 +56,7 @@ export function createFirestorePersistenceProbe(database = db) {
           return {
             ok: false,
             code: "FIRESTORE_PROBE_CLEANUP_FAILED",
+            errorCode: errorCode(error),
             message: String(error?.message || "Não foi possível remover o documento temporário.")
           };
         }
@@ -79,6 +86,8 @@ export function createFirestoreAuthorizationProbe(database = db) {
     let deniedCase = false;
     let sharedAllowedCase = false;
     let householdDeniedCase = false;
+    let deniedReadCode = "NOT_RUN";
+    let householdDeniedReadCode = "NOT_RUN";
     let errorResult = null;
     let failedStage = "private_write";
 
@@ -93,9 +102,11 @@ export function createFirestoreAuthorizationProbe(database = db) {
       failedStage = "private_denied_read";
       try {
         await getDoc(foreignRef);
+        deniedReadCode = "READ_ALLOWED_UNEXPECTEDLY";
         deniedCase = false;
       } catch (error) {
-        deniedCase = error?.code === "permission-denied";
+        deniedReadCode = errorCode(error);
+        deniedCase = isFirestorePermissionDenied(error);
       }
 
       failedStage = "shared_write";
@@ -108,14 +119,17 @@ export function createFirestoreAuthorizationProbe(database = db) {
       failedStage = "foreign_household_denied_read";
       try {
         await getDoc(foreignHouseholdRef);
+        householdDeniedReadCode = "READ_ALLOWED_UNEXPECTEDLY";
         householdDeniedCase = false;
       } catch (error) {
-        householdDeniedCase = error?.code === "permission-denied";
+        householdDeniedReadCode = errorCode(error);
+        householdDeniedCase = isFirestorePermissionDenied(error);
       }
     } catch (error) {
       errorResult = {
         ok: false,
-        code: error?.code === "permission-denied" ? "FIRESTORE_AUTHZ_PERMISSION_DENIED" : "FIRESTORE_AUTHZ_PROBE_FAILED",
+        code: isFirestorePermissionDenied(error) ? "FIRESTORE_AUTHZ_PERMISSION_DENIED" : "FIRESTORE_AUTHZ_PROBE_FAILED",
+        errorCode: errorCode(error),
         failedStage
       };
     }
@@ -123,32 +137,45 @@ export function createFirestoreAuthorizationProbe(database = db) {
     const cleanupErrors = [];
     if (ownWriteCompleted) {
       try { await deleteDoc(ownRef); }
-      catch (error) { cleanupErrors.push(String(error?.message || "Falha ao remover probe privado.")); }
+      catch (error) { cleanupErrors.push(errorCode(error)); }
     }
     if (sharedWriteCompleted) {
       try { await deleteDoc(sharedRef); }
-      catch (error) { cleanupErrors.push(String(error?.message || "Falha ao remover probe compartilhado.")); }
+      catch (error) { cleanupErrors.push(errorCode(error)); }
     }
 
     if (cleanupErrors.length) {
       return {
         ok: false, allowedCase, deniedCase, sharedAllowedCase, householdDeniedCase,
+        deniedReadCode, householdDeniedReadCode,
         code: "FIRESTORE_AUTHZ_PROBE_CLEANUP_FAILED",
         failedStage: "cleanup",
-        cleanupErrorCount: cleanupErrors.length
+        cleanupErrorCount: cleanupErrors.length,
+        cleanupErrorCodes: cleanupErrors
       };
     }
     if (errorResult) {
-      return { ...errorResult, allowedCase, deniedCase, sharedAllowedCase, householdDeniedCase };
+      return {
+        ...errorResult, allowedCase, deniedCase, sharedAllowedCase, householdDeniedCase,
+        deniedReadCode, householdDeniedReadCode
+      };
     }
 
-    const ok = allowedCase && deniedCase && sharedAllowedCase && householdDeniedCase;
+    const failedAssertions = [];
+    if (!allowedCase) failedAssertions.push("private_allowed");
+    if (!deniedCase) failedAssertions.push("private_denied");
+    if (!sharedAllowedCase) failedAssertions.push("shared_allowed");
+    if (!householdDeniedCase) failedAssertions.push("household_denied");
+    const ok = failedAssertions.length === 0;
     return {
       ok,
       allowedCase,
       deniedCase,
       sharedAllowedCase,
       householdDeniedCase,
+      deniedReadCode,
+      householdDeniedReadCode,
+      failedAssertions,
       code: ok ? "FIRESTORE_AUTHZ_PRIVATE_AND_HOUSEHOLD_OK" : "FIRESTORE_AUTHZ_TEST_INCOMPLETE",
       failedStage: ok ? null : "one_or_more_assertions_false"
     };
