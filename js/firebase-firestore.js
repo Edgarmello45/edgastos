@@ -80,14 +80,17 @@ export function createFirestoreAuthorizationProbe(database = db) {
     let sharedAllowedCase = false;
     let householdDeniedCase = false;
     let errorResult = null;
+    let failedStage = "private_write";
 
     try {
       const nonce = newProbeId();
       await setDoc(ownRef, { nonce, purpose: "cucs-authorization-probe" });
       ownWriteCompleted = true;
+      failedStage = "private_read";
       const ownSnapshot = await getDoc(ownRef);
       allowedCase = ownSnapshot.exists() && ownSnapshot.data().nonce === nonce;
 
+      failedStage = "private_denied_read";
       try {
         await getDoc(foreignRef);
         deniedCase = false;
@@ -95,11 +98,14 @@ export function createFirestoreAuthorizationProbe(database = db) {
         deniedCase = error?.code === "permission-denied";
       }
 
+      failedStage = "shared_write";
       await setDoc(sharedRef, { nonce, createdBy: user.uid, purpose: "cucs-household-authorization-probe" });
       sharedWriteCompleted = true;
+      failedStage = "shared_read";
       const sharedSnapshot = await getDoc(sharedRef);
       sharedAllowedCase = sharedSnapshot.exists() && sharedSnapshot.data().nonce === nonce;
 
+      failedStage = "foreign_household_denied_read";
       try {
         await getDoc(foreignHouseholdRef);
         householdDeniedCase = false;
@@ -110,7 +116,7 @@ export function createFirestoreAuthorizationProbe(database = db) {
       errorResult = {
         ok: false,
         code: error?.code === "permission-denied" ? "FIRESTORE_AUTHZ_PERMISSION_DENIED" : "FIRESTORE_AUTHZ_PROBE_FAILED",
-        message: String(error?.message || "Falha no teste das regras.")
+        failedStage
       };
     }
 
@@ -128,7 +134,8 @@ export function createFirestoreAuthorizationProbe(database = db) {
       return {
         ok: false, allowedCase, deniedCase, sharedAllowedCase, householdDeniedCase,
         code: "FIRESTORE_AUTHZ_PROBE_CLEANUP_FAILED",
-        message: cleanupErrors.join(" ")
+        failedStage: "cleanup",
+        cleanupErrorCount: cleanupErrors.length
       };
     }
     if (errorResult) {
@@ -142,7 +149,8 @@ export function createFirestoreAuthorizationProbe(database = db) {
       deniedCase,
       sharedAllowedCase,
       householdDeniedCase,
-      code: ok ? "FIRESTORE_AUTHZ_PRIVATE_AND_HOUSEHOLD_OK" : "FIRESTORE_AUTHZ_TEST_INCOMPLETE"
+      code: ok ? "FIRESTORE_AUTHZ_PRIVATE_AND_HOUSEHOLD_OK" : "FIRESTORE_AUTHZ_TEST_INCOMPLETE",
+      failedStage: ok ? null : "one_or_more_assertions_false"
     };
   };
 }

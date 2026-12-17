@@ -139,3 +139,24 @@ test("CUCS compara contagens de migração e sinaliza divergência", () => {
   assert.equal(compareMigrationCounts(8, 7).code, "MIGRATION_COUNT_MISMATCH");
   assert.equal(compareMigrationCounts(-1, 0).ok, false);
 });
+
+test("diagnóstico CUCS identifica individualmente os casos de autorização pendentes", async () => {
+  const map = new Map();
+  const storage = { setItem:(k,v)=>map.set(k,v), getItem:k=>map.get(k), removeItem:k=>map.delete(k) };
+  const result = await runCucsAudit({
+    configured: true, user: { uid: "user-1" }, authorized: true, storage,
+    persistence: { healthCheck: async () => ({ ok: true }) },
+    authorizationProbe: async () => ({
+      ok: false, allowedCase: true, deniedCase: false,
+      sharedAllowedCase: true, householdDeniedCase: false,
+      code: "FIRESTORE_AUTHZ_TEST_INCOMPLETE",
+      failedStage: "one_or_more_assertions_false"
+    })
+  });
+  const evidence = result.checks.find(x => x.id === "authorization_rules").evidence;
+  assert.equal(result.approved, false);
+  assert.match(evidence, /private_allowed=true/);
+  assert.match(evidence, /private_denied=false/);
+  assert.match(evidence, /shared_allowed=true/);
+  assert.match(evidence, /household_denied=false/);
+});
