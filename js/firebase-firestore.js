@@ -195,6 +195,19 @@ export function createFirestoreCrossAccountProbe(database = db, storage = global
       }
     }
 
+    if (state?.status === "pending" && state.challengeId
+      && Date.now() - Number(state.createdAt || 0) >= CROSS_ACCOUNT_TTL_MS) {
+      try {
+        await deleteDoc(doc(database, "shared", REQUIRED_HOUSEHOLD_ID, "_cucs_cross_account", state.challengeId));
+        storage.removeItem(CROSS_ACCOUNT_STORAGE_KEY);
+      } catch (error) {
+        return {
+          ok: false, code: "CROSS_ACCOUNT_EXPIRED_CHALLENGE_CLEANUP_FAILED",
+          stage: "expired_challenge_cleanup", errorCode: errorCode(error)
+        };
+      }
+    }
+
     const challengeId = newProbeId();
     const nonce = newProbeId();
     const ref = doc(database, "shared", REQUIRED_HOUSEHOLD_ID, "_cucs_cross_account", challengeId);
