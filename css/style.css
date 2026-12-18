@@ -116,3 +116,30 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
   #app .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* Cadastro em duas etapas e campos integrados à paleta */
+#login .register-content{width:100%;max-width:370px;margin:0 auto}
+#login .register-content[hidden]{display:none!important}
+#login .register-content .login-subtitle{margin-bottom:20px}
+#login .register-content .login-input-wrap{background:var(--eg-pale);box-shadow:none}
+#login .register-content .login-input-wrap input{background:transparent}
+#login .login-input-wrap{background:var(--eg-pale);box-shadow:none}
+#login .login-input-wrap:focus-within{border-color:var(--eg-green);box-shadow:none}
+#login .login-input-wrap input:focus,
+#login .login-input-wrap input:focus-visible{outline:none!important;box-shadow:none!important}
+#login .login-input-wrap input:-webkit-autofill,
+#login .login-input-wrap input:-webkit-autofill:hover,
+#login .login-input-wrap input:-webkit-autofill:focus,
+#login .login-input-wrap input:-webkit-autofill:active{
+  -webkit-text-fill-color:var(--eg-navy)!important;
+  -webkit-box-shadow:0 0 0 1000px var(--eg-pale) inset!important;
+  box-shadow:0 0 0 1000px var(--eg-pale) inset!important;
+  caret-color:var(--eg-navy);
+  transition:background-color 9999s ease-out 0s;
+}
+#login .register-content input[readonly]{color:var(--eg-muted);opacity:1}
+#login .register-divider{display:flex;align-items:center;gap:12px;margin:15px 0;color:var(--eg-muted);font-size:12px}
+#login .register-divider::before,#login .register-divider::after{content:"";height:1px;flex:1;background:var(--eg-border)}
+#login .google-register{width:100%;min-height:54px;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid var(--eg-border);border-radius:16px;background:var(--eg-white);color:var(--eg-navy);font-weight:800;box-shadow:0 4px 12px rgba(8,43,76,.05)}
+#login .google-mark{display:grid;place-items:center;width:25px;height:25px;border:1px solid var(--eg-border);border-radius:50%;background:#fff;color:#4285F4;font-size:17px;font-weight:900}
