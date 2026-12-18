@@ -1,8 +1,8 @@
 # CUCS — Central Unificada de Checagem e Segurança
 
-**Estado atual:** correção dos probes independentes incorporada à `main`; CI automatizada aprovada; deploy do Hosting confirmado. Aprovação operacional ainda pendente dos probes reais, verificação cruzada de duas contas e testes de recuperação.  
-**Branch de trabalho:** `main` (correções incorporadas via PR #14; atualização de cache e deste memorial em PR #15).  
-**Publicação:** versão com probes independentes publicada no Firebase Hosting pelo workflow nº 30. A atualização de cache dos módulos e deste memorial depende da conclusão do PR #15 e do respectivo deploy.
+**Estado atual em 18/12/2026:** CI automatizada aprovada e deploy de produção concluído com sucesso na tentativa 4 do workflow `50357961940` (commit `567a17fde1644960435683f3ec60b94b53840207`). As etapas `Deploy Firestore security rules` e `Deploy Firebase Hosting` terminaram com sucesso. Aprovação operacional ainda pendente dos probes reais e da verificação cruzada de duas contas.  
+**Branch de trabalho:** `main`.  
+**Publicação:** regras Firestore e Hosting publicados pelo workflow `Deploy EdGastos to Firebase`, execução `50357961940`, tentativa 4.
 
 ## 1. Objetivo
 
@@ -35,7 +35,7 @@ O arquivo versionado `firestore.rules` aplica estas políticas:
 - `/uber_jornadas/{journeyId}`: exige acesso EdGastos e claim de família `edgastos-familia`.
 - `/_cucs_healthchecks/{uid}/probes/{probeId}`: somente o próprio UID autorizado.
 
-As claims administrativas foram aplicadas e verificadas no Firebase Authentication para as duas contas autorizadas, com `edgastos_access=true` e `edgastos_household_id=edgastos-familia`. **Correção de estado em 18/12/2026:** a versão atual de `firestore.rules` está versionada na `main`, mas a tentativa automatizada de publicação desta versão falhou antes de enviar as regras: a service account autenticou, porém recebeu HTTP 403 ao consultar `serviceusage.services.get` para `firestore.googleapis.com`. Portanto, não afirmar que esta revisão das regras foi publicada em produção até uma execução posterior terminar com sucesso. A publicação das regras não publica o aplicativo no Hosting e não comprova, por si só, os probes remotos.
+As claims administrativas foram aplicadas e verificadas no Firebase Authentication para as duas contas autorizadas, com `edgastos_access=true` e `edgastos_household_id=edgastos-familia`. **Correção de estado em 18/12/2026:** a versão atual de `firestore.rules` foi publicada em produção com sucesso na tentativa 4 do workflow `50357961940`. A execução confirmou também a publicação do Firebase Hosting. As tentativas anteriores falharam por permissões IAM; foi concedido à service account o papel Service Usage Viewer e, em seguida, Admin de regras do Firebase (`roles/firebaserules.admin`). A propagação das permissões permitiu concluir ambas as etapas. Esse deploy não comprova, por si só, os probes remotos nem a verificação cruzada entre as duas sessões.
 
 ## 5. Implementação e testes automatizados
 
@@ -101,14 +101,14 @@ A atualização de dezembro/2026 torna a evidência técnica visível na tela CU
 
 ## 11. Sincronização de regras e publicação
 
-A revisão identificou que o workflow anterior publicava o Hosting, mas não executava o deploy das regras do Firestore. Isso permitia que o código e o arquivo `firestore.rules` versionado evoluíssem sem uma publicação automática correspondente. A branch `cucs/restore-firebase-rules-deploy-20261218` corrige essa lacuna: instala as dependências declaradas no `package.json` (`npm install`, pois o repositório ainda não possui lockfile), executa testes do núcleo e dos emuladores Auth/Firestore, autentica no Google Cloud usando o segredo de service account já utilizado no deploy e publica `firestore.rules` antes do Hosting. A mudança ainda depende de CI da branch, revisão/merge e execução bem-sucedida do workflow de produção; até lá, não afirmar que essa automação está ativa.
+A revisão identificou que o workflow anterior publicava o Hosting, mas não executava o deploy das regras do Firestore. Isso permitia que o código e o arquivo `firestore.rules` versionado evoluíssem sem uma publicação automática correspondente. A branch `cucs/restore-firebase-rules-deploy-20261218` corrigiu essa lacuna e foi incorporada à `main` por meio do PR #18. O workflow instala as dependências declaradas (`npm install`, pois o repositório não possui lockfile), executa testes do núcleo e dos emuladores Auth/Firestore, autentica no Google Cloud com o segredo de service account e publica `firestore.rules` antes do Hosting. A automação está ativa e sua execução de produção foi confirmada com sucesso no workflow `50357961940`, tentativa 4.
 
 A publicação do Hosting e a publicação das regras são etapas distintas. O sucesso de uma não deve ser usado como evidência do sucesso da outra. O deploy só deve ocorrer depois dos testes de emulador; se a publicação das regras falhar, a etapa de Hosting não deve prosseguir.
 
 
 ## 12. Bloqueio IAM identificado no deploy de 18/12/2026
 
-O workflow de produção nº 50352762025 concluiu a validação com sucesso (testes do núcleo CUCS e Auth/Firestore Emulators), autenticou no Google Cloud, mas falhou na etapa `Deploy Firestore security rules`. O Firebase CLI tentou verificar se `firestore.googleapis.com` está habilitado e recebeu HTTP 403 `Permission denied to get service` da API Service Usage. O Hosting foi corretamente ignorado porque as regras não foram publicadas.
+O workflow de produção nº 50352762025 e as primeiras tentativas do workflow `50357961940` registraram bloqueios IAM em sequência. O primeiro 403 ocorreu ao consultar o estado da API Firestore pela API Service Usage; após a concessão de Service Usage Viewer, a verificação da API passou e o Firebase CLI apontou falta de permissão no endpoint de teste/compilação do Firebase Rules. O Hosting foi corretamente ignorado enquanto as regras não eram publicadas.
 
 **Causa confirmada:** a service account armazenada no segredo GitHub `FIREBASE_SERVICE_ACCOUNT_EDGASTOS_CD138` não tem permissão para consultar o estado dos serviços Google Cloud no projeto `edgastos-cd138`.
 
@@ -121,3 +121,14 @@ O workflow de produção nº 50352762025 concluiu a validação com sucesso (tes
 A role Service Usage Viewer é deliberadamente menor que Service Usage Admin e não concede permissão para habilitar/desabilitar APIs. Se, após essa correção, o deploy avançar e apontar falta de permissão específica de publicação do Firestore, conceder somente a role mínima documentada para a operação de deploy de regras, após confirmar o erro exato.
 
 **Evidência de estado:** CI do commit `84d2a954d27383b1d81b7618091cdfeec503ec99` passou; workflow de deploy nº 50352762025 falhou exclusivamente na etapa de publicação das regras por 403 Service Usage. O deploy de Hosting foi ignorado por segurança. A CUCS permanece pendente e não aprovada em produção até resolver IAM, publicar regras e executar probes reais com as duas sessões autorizadas.
+
+
+## 13. Resolução do bloqueio IAM e evidência de publicação — 18/12/2026
+
+O usuário confirmou a concessão à service account do papel **Service Usage Viewer** (`roles/serviceusage.serviceUsageViewer`) e, posteriormente, **Admin de regras do Firebase** (`roles/firebaserules.admin`). Após a propagação das permissões, a tentativa 4 do workflow `50357961940` terminou com `conclusion=success`. Os dois jobs foram aprovados: `validate` e `deploy`. No job `deploy`, as etapas `Deploy Firestore security rules` e `Deploy Firebase Hosting` terminaram com `success`; portanto, a versão versionada em `main` foi efetivamente publicada no projeto `edgastos-cd138`.
+
+A inspeção do código publicado confirma que `js/app.js` chama `runCucsAudit` após a mudança de estado de autenticação e injeta `createFirestorePersistenceProbe` e `createFirestoreAuthorizationProbe` quando a conta possui as claims exigidas. O probe de autorização de uma sessão testa: leitura/gravação privada própria, negação de leitura de UID alheio, leitura/gravação em `shared/edgastos-familia` e negação de leitura em outro identificador familiar; os documentos temporários criados são removidos ao final, e falha de limpeza impede aprovação do cenário.
+
+**Limite importante da evidência:** esse probe de produção é executado com uma sessão por vez. Ele não comprova sozinho que a segunda conta (Davi) consegue ler exatamente o mesmo documento compartilhado criado pela conta titular, nem substitui uma sessão real independente com as duas contas. Os testes de emulador cobrem essa regra de compartilhamento entre identidades simuladas, mas não são a validação cruzada de produção. Permanecem pendentes: executar CUCS no aplicativo publicado em cada sessão autorizada, confirmar os quatro cenários em ambas as sessões, comprovar leitura cruzada do mesmo registro compartilhado e testar recuperação/concorrência/rede.
+
+**Estado operacional correto:** publicação concluída; CI e emuladores aprovados; CUCS ainda em `warning` até que as evidências reais e cruzadas acima sejam verificadas. Não marcar como aprovada apenas pelo sucesso do deploy.
