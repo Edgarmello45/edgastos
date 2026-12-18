@@ -139,3 +139,19 @@ A inspeção do código publicado confirma que `js/app.js` chama `runCucsAudit` 
 A correção dos IDs reservados nos probes negativos foi incorporada à `main` e o identificador de cache dos módulos foi renovado no commit `e354fa36158429d85a7a94cf295c8df35fbb7d75`. Para esse commit, a CI `50380876566` terminou com sucesso. O deploy `50380876557` também terminou com sucesso: validação, testes CUCS, testes Auth/Firestore Emulator, publicação das regras Firestore e publicação do Firebase Hosting, todas as etapas concluídas. A versão publicada contém os IDs válidos `cucs-forbidden-account-probe` e `cucs-forbidden-household` nos probes de autorização.
 
 **Única etapa de aprovação que depende de uso real:** abrir a versão publicada, autenticar separadamente com a conta titular e com a conta Davi, executar a auditoria CUCS em cada sessão e confirmar que os quatro cenários de autorização passam, inclusive a leitura do mesmo documento compartilhado criado pela primeira conta. Sem essa execução e evidência observável nas duas sessões, o status deve continuar `warning`; não simular nem registrar resultados não observados.
+
+## 15. Validação cruzada real entre duas contas — 18/12/2026
+
+Foi implementado na aplicação um desafio temporário de leitura cruzada em duas sessões autenticadas, sem compartilhar senhas ou ampliar as regras do Firestore.
+
+Fluxo operacional no mesmo navegador/dispositivo:
+1. A primeira conta autorizada cria um documento aleatório em `shared/edgastos-familia/_cucs_cross_account` e guarda apenas o identificador e nonce temporários no armazenamento local do navegador.
+2. O usuário encerra a primeira sessão e entra com a outra conta familiar autorizada.
+3. A segunda conta lê o mesmo documento e grava uma confirmação vinculada ao nonce.
+4. O usuário encerra a segunda sessão e retorna à primeira conta.
+5. A primeira conta lê a confirmação da segunda, valida que os UIDs são diferentes, remove o documento temporário e registra o resultado da prova.
+6. O desafio expira em 30 minutos; desafios expirados são removidos antes de reiniciar.
+
+A auditoria CUCS agora inclui o controle `cross_account_access`. Mesmo que todos os testes unitários e do emulador passem, a auditoria permanece em `warning` enquanto a leitura cruzada real não for concluída. O registro temporário não contém dados financeiros.
+
+**Limite operacional:** a execução ainda exige alternar as duas contas reais no mesmo navegador/dispositivo. Nenhuma senha é solicitada ou armazenada pela CUCS. O código foi integrado à `main`; aguarda a CI completa e o deploy desta revisão antes do teste real.
