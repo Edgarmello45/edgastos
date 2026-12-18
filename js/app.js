@@ -8,8 +8,8 @@ import {
 } from "./firebase.js";
 
 import { initializeUber } from "./modules/uber.js";
-import { runCucsAudit } from "./core/cucs.mjs?v=cucs-20261218-11";
-import { createFirestorePersistenceProbe, createFirestoreAuthorizationProbe, createFirestoreCrossAccountProbe } from "./firebase-firestore.js?v=cucs-20261218-11";
+import { runCucsAudit } from "./core/cucs.mjs?v=cucs-20261218-12";
+import { createFirestorePersistenceProbe, createFirestoreAuthorizationProbe, createFirestoreCrossAccountProbe } from "./firebase-firestore.js?v=cucs-20261218-12";
 
 const REQUIRED_HOUSEHOLD_ID = "edgastos-familia";
 const login = document.getElementById("login");
@@ -54,9 +54,11 @@ if (configured) {
       const technicalEvidence = authorizationCheck?.evidence
         ? " Diagnóstico técnico: " + authorizationCheck.evidence
         : "";
-      status.textContent = "CUCS: " + report.summary
-        + (details ? " O que precisa de atenção: " + details : "")
-        + technicalEvidence;
+      status.textContent = report.approved
+        ? "CUCS: APROVADA — controles de segurança verificados."
+        : "CUCS: " + report.summary
+          + (details ? " O que precisa de atenção: " + details : "")
+          + technicalEvidence;
       status.className = "cucs-status " + report.status;
     }
 
