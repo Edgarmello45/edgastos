@@ -1,4 +1,4 @@
-import { getFirestore, doc, setDoc, getDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+import { getFirestore, doc, setDoc, getDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
 import { auth, configured } from "./firebase.js";
 import { isFirestorePermissionDenied } from "./core/firestore-errors.mjs";
 
@@ -106,5 +106,116 @@ export function createFirestoreAuthorizationProbe(database = db) {
     out.code = out.ok ? "FIRESTORE_AUTHZ_PRIVATE_AND_HOUSEHOLD_OK" : "FIRESTORE_AUTHZ_TEST_INCOMPLETE";
     out.failedStage = out.ok ? null : out.failedAssertions[0];
     return out;
+  };
+}
+
+
+// Validação cruzada em duas sessões reais no mesmo navegador/dispositivo.
+// Fluxo: conta A cria o desafio; conta B lê o mesmo documento e confirma;
+// conta A retorna, verifica a confirmação de B e remove o documento temporário.
+const CROSS_ACCOUNT_STORAGE_KEY = "edgastos_cucs_cross_account_v1";
+const CROSS_ACCOUNT_TTL_MS = 30 * 60 * 1000;
+
+export function createFirestoreCrossAccountProbe(database = db, storage = globalThis.localStorage) {
+  return async user => {
+    if (!database || !user?.uid || !storage) {
+      return { ok: false, code: "CROSS_ACCOUNT_PREREQUISITE_MISSING", stage: "prerequisite" };
+    }
+
+    let state = null;
+    try {
+      const raw = storage.getItem(CROSS_ACCOUNT_STORAGE_KEY);
+      state = raw ? JSON.parse(raw) : null;
+    } catch {
+      return { ok: false, code: "CROSS_ACCOUNT_LOCAL_STATE_INVALID", stage: "local_state" };
+    }
+
+    if (state?.status === "passed"
+      && Date.now() - Number(state.verifiedAt || 0) < CROSS_ACCOUNT_TTL_MS
+      && (user.uid === state.creatorUid || user.uid === state.verifierUid)) {
+      return {
+        ok: true, code: "CROSS_ACCOUNT_TWO_SESSIONS_VERIFIED",
+        creatorUid: state.creatorUid, verifierUid: state.verifierUid
+      };
+    }
+
+    if (state?.status === "pending" && state.challengeId && state.creatorUid && state.nonce) {
+      const ref = doc(database, "shared", REQUIRED_HOUSEHOLD_ID, "_cucs_cross_account", state.challengeId);
+      try {
+        const snapshot = await getDoc(ref);
+        if (!snapshot.exists()) {
+          storage.removeItem(CROSS_ACCOUNT_STORAGE_KEY);
+          return { ok: false, code: "CROSS_ACCOUNT_CHALLENGE_MISSING", stage: "challenge_missing" };
+        }
+        const data = snapshot.data();
+        if (data.nonce !== state.nonce || data.createdBy !== state.creatorUid) {
+          return { ok: false, code: "CROSS_ACCOUNT_CHALLENGE_MISMATCH", stage: "challenge_integrity" };
+        }
+
+        if (user.uid === state.creatorUid) {
+          if (data.acknowledgedBy && data.acknowledgedBy !== user.uid
+            && data.acknowledgementNonce === state.nonce) {
+            await deleteDoc(ref);
+            storage.setItem(CROSS_ACCOUNT_STORAGE_KEY, JSON.stringify({
+              status: "passed", creatorUid: state.creatorUid,
+              verifierUid: data.acknowledgedBy, verifiedAt: Date.now()
+            }));
+            return {
+              ok: true, code: "CROSS_ACCOUNT_TWO_SESSIONS_VERIFIED",
+              creatorUid: state.creatorUid, verifierUid: data.acknowledgedBy
+            };
+          }
+          return {
+            ok: false, code: "CROSS_ACCOUNT_WAITING_FOR_SECOND_ACCOUNT",
+            stage: "awaiting_second_account", creatorUid: state.creatorUid
+          };
+        }
+
+        if (data.acknowledgedBy && data.acknowledgedBy !== user.uid) {
+          return { ok: false, code: "CROSS_ACCOUNT_ALREADY_ACKNOWLEDGED", stage: "already_acknowledged" };
+        }
+        await updateDoc(ref, {
+          acknowledgedBy: user.uid,
+          acknowledgementNonce: state.nonce,
+          acknowledgedAt: Date.now()
+        });
+        return {
+          ok: false, code: "CROSS_ACCOUNT_SECOND_ACCOUNT_CONFIRMED",
+          stage: "awaiting_creator_confirmation",
+          creatorUid: state.creatorUid, verifierUid: user.uid
+        };
+      } catch (error) {
+        return {
+          ok: false,
+          code: isFirestorePermissionDenied(error) ? "CROSS_ACCOUNT_PERMISSION_DENIED" : "CROSS_ACCOUNT_CHECK_FAILED",
+          stage: "cross_account_read_or_write",
+          errorCode: errorCode(error)
+        };
+      }
+    }
+
+    const challengeId = newProbeId();
+    const nonce = newProbeId();
+    const ref = doc(database, "shared", REQUIRED_HOUSEHOLD_ID, "_cucs_cross_account", challengeId);
+    try {
+      await setDoc(ref, {
+        nonce, createdBy: user.uid, createdAt: Date.now(),
+        purpose: "cucs-real-two-account-verification"
+      });
+      storage.setItem(CROSS_ACCOUNT_STORAGE_KEY, JSON.stringify({
+        status: "pending", challengeId, creatorUid: user.uid, nonce,
+        createdAt: Date.now()
+      }));
+      return {
+        ok: false, code: "CROSS_ACCOUNT_CHALLENGE_CREATED",
+        stage: "awaiting_second_account", creatorUid: user.uid
+      };
+    } catch (error) {
+      return {
+        ok: false,
+        code: isFirestorePermissionDenied(error) ? "CROSS_ACCOUNT_PERMISSION_DENIED" : "CROSS_ACCOUNT_CHALLENGE_CREATE_FAILED",
+        stage: "challenge_create", errorCode: errorCode(error)
+      };
+    }
   };
 }
