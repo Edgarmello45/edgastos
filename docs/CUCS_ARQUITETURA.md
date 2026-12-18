@@ -1,6 +1,8 @@
 # CUCS — Central Unificada de Checagem e Segurança
 
-**Estado atual em 18/12/2026:** correção mais recente dos probes publicada na `main` no commit `e354fa36158429d85a7a94cf295c8df35fbb7d75`. A CI `50380876566` e o deploy `50380876557` (execução 42) terminaram com sucesso; no deploy, tanto `Deploy Firestore security rules` quanto `Deploy Firebase Hosting` foram concluídos. Aprovação operacional ainda pendente dos probes reais e da verificação cruzada de duas contas.  
+**Estado atual em 18/12/2026:** auditoria operacional aprovada na aplicação publicada, após execução real dos controles Firestore e validação cruzada das duas contas. Evidência observada: `FIRESTORE_AUTHZ_PRIVATE_AND_HOUSEHOLD_OK`; acesso privado próprio permitido; leitura de outra conta negada com `permission-denied`; leitura familiar permitida; leitura de outro grupo familiar negada com `permission-denied`; sem asserções falhas, erros por caso ou erros de limpeza. O status visual foi ajustado para exibir somente a confirmação resumida quando a auditoria estiver aprovada. A CI e o deploy da alteração visual mais recente ainda devem ser confirmados.
+
+**Branch de trabalho:** `main`.
 **Branch de trabalho:** `main`.  
 **Publicação:** regras Firestore e Hosting publicados pelo workflow `Deploy EdGastos to Firebase`, execução `50357961940`, tentativa 4.
 
@@ -155,3 +157,31 @@ Fluxo operacional no mesmo navegador/dispositivo:
 A auditoria CUCS agora inclui o controle `cross_account_access`. Mesmo que todos os testes unitários e do emulador passem, a auditoria permanece em `warning` enquanto a leitura cruzada real não for concluída. O registro temporário não contém dados financeiros.
 
 **Limite operacional:** a execução ainda exige alternar as duas contas reais no mesmo navegador/dispositivo. Nenhuma senha é solicitada ou armazenada pela CUCS. O código foi integrado à `main`; aguarda a CI completa e o deploy desta revisão antes do teste real.
+
+
+## 16. Aprovação operacional confirmada e simplificação da tela — 18/12/2026
+
+O usuário executou o fluxo real com a conta titular e a conta familiar Davi, retornando à conta que iniciou o desafio. A aplicação publicada exibiu o texto verde:
+
+`CUCS: Auditoria CUCS aprovada para os controles executados.`
+
+A evidência técnica apresentada pela própria aplicação foi:
+
+- `FIRESTORE_AUTHZ_PRIVATE_AND_HOUSEHOLD_OK`
+- `stage=none`
+- `private_allowed=true`
+- `private_denied=true`
+- `shared_allowed=true`
+- `household_denied=true`
+- `private_denied_read_code=permission-denied`
+- `household_denied_read_code=permission-denied`
+- `failed_assertions=none`
+- `case_errors={}`
+- `cleanup_error_codes=none`
+- `error_code=none`
+
+Esses resultados comprovam, para os controles executados, que a conta autorizada acessa seus próprios dados e os dados compartilhados da família, enquanto leituras de outra conta e de outro grupo familiar são negadas pelo Firestore. A aprovação operacional foi observada na aplicação publicada; não deve ser confundida com certificação externa ou garantia absoluta de segurança.
+
+**Ajuste de apresentação:** quando `report.approved === true`, a tela passa a exibir apenas `CUCS: APROVADA — controles de segurança verificados.` O diagnóstico técnico detalhado deixa de ocupar a tela normal. Quando houver pendências, a interface continua exibindo as mensagens necessárias para diagnóstico. O detalhe técnico permanece preservado neste memorial e nos resultados de auditoria.
+
+**Alteração de interface:** commit `6dac0357399ba8a8b90a1758f528d64a2766a667` em `main`. A CI e a publicação desta alteração visual devem ser confirmadas separadamente antes de considerar a limpeza visual entregue em produção.
