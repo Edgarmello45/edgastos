@@ -8,7 +8,7 @@ import {
   signOut,
   signInWithRedirect,
   updateProfile
-} from "./firebase.js";
+} from "./firebase.js?v=auth-20261218-01";
 
 import { initializeUber } from "./modules/uber.js";
 import { runCucsAudit } from "./core/cucs.mjs?v=cucs-20261218-12";
