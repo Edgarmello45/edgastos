@@ -76,7 +76,7 @@ export function runCucsCheck({
 export async function runCucsAudit({
   configured = false, user = null, authorized = false,
   online = typeof navigator === "undefined" || typeof navigator.onLine !== "boolean" ? true : navigator.onLine,
-  storage = globalThis.localStorage, persistence = null, authorizationProbe = null
+  storage = globalThis.localStorage, persistence = null, authorizationProbe = null, crossAccountProbe = null
 } = {}) {
   const checks = [];
   const add = (id, ok, level, message, evidence = null) =>
@@ -190,6 +190,35 @@ export async function runCucsAudit({
           "error_code=" + (authorizationResult.errorCode || "none")
         ].join(";")
       : "AUTHORIZATION_PROBE_NOT_RUN"
+  );
+
+  let crossAccountResult = null;
+  if (typeof crossAccountProbe === "function" && user?.uid && authorized) {
+    try { crossAccountResult = await crossAccountProbe(user); }
+    catch (error) {
+      crossAccountResult = {
+        ok: false, code: "CROSS_ACCOUNT_PROBE_FAILED",
+        stage: "cross_account_probe", errorCode: String(error?.code || "unknown")
+      };
+    }
+  }
+  const crossAccountMessage = crossAccountResult?.ok === true
+    ? "Leitura cruzada do mesmo registro comprovada em duas contas reais."
+    : crossAccountResult?.stage === "awaiting_creator_confirmation"
+      ? "A segunda conta leu e confirmou o registro. Saia dela e retorne à conta que iniciou o teste para concluir a confirmação."
+      : crossAccountResult?.stage === "awaiting_second_account"
+        ? "Desafio criado. Saia desta conta, entre com a outra conta familiar autorizada no mesmo navegador e execute a auditoria."
+        : crossAccountResult?.stage === "challenge_missing"
+          ? "O registro temporário do teste cruzado não foi encontrado; será necessário iniciar outro teste."
+          : crossAccountResult
+            ? "A validação cruzada entre duas contas falhou (" + crossAccountResult.code + ")."
+            : "A validação cruzada entre as duas contas reais ainda não foi executada.";
+  add(
+    "cross_account_access",
+    crossAccountResult?.ok === true,
+    "warning",
+    crossAccountMessage,
+    crossAccountResult ? JSON.stringify(crossAccountResult) : "CROSS_ACCOUNT_PROBE_NOT_RUN"
   );
 
   const blocked = checks.some(item => item.level === "block" && !item.ok);
