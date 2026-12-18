@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 concurrency:
@@ -14,7 +17,7 @@ permissions:
   contents: read
 
 jobs:
-  deploy:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -35,13 +38,29 @@ jobs:
       - name: Run Auth and Firestore emulator tests
         run: npx firebase emulators:exec --project demo-edgastos-cucs --only auth,firestore "npm run test:auth && npm run test:rules"
 
+  deploy:
+    needs: validate
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configure Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Firebase CLI
+        run: npm install --global firebase-tools@16.0.0
+
       - name: Authenticate to Google Cloud
         uses: google-github-actions/auth@v2
         with:
           credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_EDGASTOS_CD138 }}
 
       - name: Deploy Firestore security rules
-        run: npx firebase deploy --only firestore:rules --project edgastos-cd138 --non-interactive
+        run: firebase deploy --only firestore:rules --project edgastos-cd138 --non-interactive
 
       - name: Deploy Firebase Hosting
         uses: FirebaseExtended/action-hosting-deploy@v0
