@@ -135,12 +135,33 @@ export async function runCucsAudit({
     [authorizationResult?.sharedAllowedCase !== true, "acesso aos dados do grupo familiar"],
     [authorizationResult?.householdDeniedCase !== true, "bloqueio de acesso a outro grupo familiar"]
   ].filter(([failed]) => failed).map(([, label]) => label);
+  const privateDeniedCode = authorizationResult?.deniedReadCode || "NOT_REPORTED";
+  const householdDeniedCode = authorizationResult?.householdDeniedReadCode || "NOT_REPORTED";
+  const deniedCaseMessage = (label, code) => {
+    if (code === "READ_ALLOWED_UNEXPECTEDLY") {
+      return "Falha de segurança: " + label + " foi permitida pelo Firestore; revisar as regras publicadas imediatamente.";
+    }
+    if (code !== "NOT_REPORTED" && code !== "NOT_RUN" && code !== "permission-denied"
+      && !String(code).endsWith("/permission-denied")) {
+      return label + " não foi confirmada por erro técnico do Firestore (" + code + ").";
+    }
+    return label + " não foi confirmada.";
+  };
+  const denialFailures = [];
+  if (authorizationResult && authorizationResult.deniedCase !== true) {
+    denialFailures.push(deniedCaseMessage("A proteção contra leitura de dados de outra conta", privateDeniedCode));
+  }
+  if (authorizationResult && authorizationResult.householdDeniedCase !== true) {
+    denialFailures.push(deniedCaseMessage("A proteção contra leitura de outro grupo familiar", householdDeniedCode));
+  }
   const authorizationFailureMessage = !authorizationResult
     ? "O teste de permissões não foi executado nesta sessão."
-    : authorizationStageMessages[authorizationResult.failedStage]
-      || (authorizationFailures.length
-        ? "Não foi possível confirmar: " + authorizationFailures.join("; ") + "."
-        : "As permissões de acesso ainda não puderam ser comprovadas.");
+    : denialFailures.length
+      ? denialFailures.join(" ")
+      : authorizationStageMessages[authorizationResult.failedStage]
+        || (authorizationFailures.length
+          ? "Não foi possível confirmar: " + authorizationFailures.join("; ") + "."
+          : "As permissões de acesso ainda não puderam ser comprovadas.");
 
   add(
     "authorization_rules",
