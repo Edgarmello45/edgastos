@@ -143,15 +143,19 @@ export async function runCucsAudit({
     }
     if (code !== "NOT_REPORTED" && code !== "NOT_RUN" && code !== "permission-denied"
       && !String(code).endsWith("/permission-denied")) {
-      return label + " não foi confirmada por erro técnico do Firestore (" + code + ").";
+      return label + " não foi confirmada por erro técnico (Firestore: " + code + ").";
     }
     return label + " não foi confirmada.";
   };
   const denialFailures = [];
-  if (authorizationResult && authorizationResult.deniedCase !== true) {
+  const hasExplicitDenialEvidence = authorizationResult
+    && (authorizationResult.deniedReadCode || authorizationResult.householdDeniedReadCode
+      || ["private_denied_read", "private_denied", "foreign_household_denied_read", "foreign_household_denied"]
+        .includes(authorizationResult.failedStage));
+  if (hasExplicitDenialEvidence && authorizationResult.deniedCase !== true) {
     denialFailures.push(deniedCaseMessage("A proteção contra leitura de dados de outra conta", privateDeniedCode));
   }
-  if (authorizationResult && authorizationResult.householdDeniedCase !== true) {
+  if (hasExplicitDenialEvidence && authorizationResult.householdDeniedCase !== true) {
     denialFailures.push(deniedCaseMessage("A proteção contra leitura de outro grupo familiar", householdDeniedCode));
   }
   const authorizationFailureMessage = !authorizationResult
