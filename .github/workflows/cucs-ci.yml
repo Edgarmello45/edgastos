@@ -20,11 +20,9 @@ jobs:
         with:
           node-version: 22
       - name: Install dependencies
-        run: npm install
+        run: npm ci
       - name: Check JavaScript syntax
         run: find js -type f \( -name '*.js' -o -name '*.mjs' \) -print0 | xargs -0 -n1 node --check
-      - name: Apply non-breaking dependency security updates
-        run: npm audit fix --no-fund --no-progress || echo "Some advisories require separate review; the audit gate below evaluates the remaining risk."
       - name: Report and enforce dependency security baseline
         run: |
           npm audit --json > npm-audit.json || true
