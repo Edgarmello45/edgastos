@@ -8,8 +8,8 @@ import {
 } from "./firebase.js";
 
 import { initializeUber } from "./modules/uber.js";
-import { runCucsAudit } from "./core/cucs.mjs?v=cucs-20261217-4";
-import { createFirestorePersistenceProbe, createFirestoreAuthorizationProbe } from "./firebase-firestore.js?v=cucs-20261217-4";
+import { runCucsAudit } from "./core/cucs.mjs?v=cucs-20261217-5";
+import { createFirestorePersistenceProbe, createFirestoreAuthorizationProbe } from "./firebase-firestore.js?v=cucs-20261217-5";
 
 const REQUIRED_HOUSEHOLD_ID = "edgastos-familia";
 const login = document.getElementById("login");
@@ -48,13 +48,9 @@ if (configured) {
     const status = document.getElementById("cucsStatus");
     if (status && user) {
       const pending = report.checks.filter(check => !check.ok);
-      const evidence = pending.map(check => {
-        const detail = typeof check.evidence === "string"
-          ? check.evidence
-          : check.evidence ? JSON.stringify(check.evidence) : "NO_EVIDENCE";
-        return check.id + "=" + detail;
-      }).join(" | ");
-      status.textContent = "CUCS: " + report.summary + (evidence ? " Diagnóstico: " + evidence : "");
+      const details = pending.map(check => check.message).filter(Boolean).join(" ");
+      status.textContent = "CUCS: " + report.summary
+        + (details ? " O que precisa de atenção: " + details : "");
       status.className = "cucs-status " + report.status;
     }
 

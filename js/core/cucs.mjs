@@ -117,13 +117,36 @@ export async function runCucsAudit({
     && authorizationResult?.deniedCase === true
     && authorizationResult?.sharedAllowedCase === true
     && authorizationResult?.householdDeniedCase === true;
+
+  const authorizationStageMessages = {
+    private_write: "Não foi possível gravar o registro temporário da própria conta.",
+    private_read: "O registro temporário da própria conta foi gravado, mas não pôde ser lido corretamente.",
+    private_denied_read: "A proteção contra leitura de dados de outra conta não foi confirmada.",
+    shared_write: "Não foi possível gravar o registro temporário do grupo familiar.",
+    shared_read: "O registro do grupo familiar foi gravado, mas não pôde ser lido corretamente.",
+    foreign_household_denied_read: "A proteção contra leitura de dados de outro grupo familiar não foi confirmada.",
+    cleanup: "O teste terminou, mas não foi possível remover um ou mais registros temporários."
+  };
+  const authorizationFailures = [
+    [authorizationResult?.allowedCase !== true, "acesso aos próprios dados"],
+    [authorizationResult?.deniedCase !== true, "bloqueio de leitura de dados de outra conta"],
+    [authorizationResult?.sharedAllowedCase !== true, "acesso aos dados do grupo familiar"],
+    [authorizationResult?.householdDeniedCase !== true, "bloqueio de acesso a outro grupo familiar"]
+  ].filter(([failed]) => failed).map(([, label]) => label);
+  const authorizationFailureMessage = !authorizationResult
+    ? "O teste de permissões não foi executado nesta sessão."
+    : authorizationStageMessages[authorizationResult.failedStage]
+      || (authorizationFailures.length
+        ? "Não foi possível confirmar: " + authorizationFailures.join("; ") + "."
+        : "As permissões de acesso ainda não puderam ser comprovadas.");
+
   add(
     "authorization_rules",
     authorizationOk,
     "warning",
     authorizationOk
-      ? "Acesso privado, compartilhado e negações por UID/grupo familiar verificados nesta sessão."
-      : "Regras privadas e de grupo familiar não foram comprovadas com testes positivo e negativo.",
+      ? "Permissões dos dados pessoais e familiares verificadas nesta sessão."
+      : authorizationFailureMessage,
     authorizationResult
       ? [
           authorizationResult.code || "NO_CODE",
