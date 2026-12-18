@@ -97,3 +97,10 @@ Os testes dos emuladores cobrem criação/login/logout de identidade descartáve
 A interface deve exibir os códigos técnicos não sensíveis retornados pelos dois testes negativos (deniedReadCode e householdDeniedReadCode), além dos resultados booleanos. Se o Firestore retornar READ_ALLOWED_UNEXPECTEDLY, o diagnóstico deve indicar explicitamente que a leitura proibida foi permitida, sem classificar isso como simples ausência de evidência. Se retornar outro código que não seja permission-denied, a mensagem deve preservar esse código para diferenciar falha de autorização de falha de rede/configuração. Esses detalhes não incluem UID, e-mail, tokens ou conteúdo financeiro.
 
 A atualização de dezembro/2026 torna a evidência técnica visível na tela CUCS e renova o cache do app e dos módulos. Isso melhora a identificação da causa, mas não substitui a execução no Firestore de produção nem autoriza aprovação automática.
+
+
+## 11. Sincronização de regras e publicação
+
+A revisão identificou que o workflow anterior publicava o Hosting, mas não executava o deploy das regras do Firestore. Isso permitia que o código e o arquivo `firestore.rules` versionado evoluíssem sem uma publicação automática correspondente. A branch `cucs/restore-firebase-rules-deploy-20261218` corrige essa lacuna: instala dependências bloqueadas pelo `package-lock.json`, executa testes do núcleo e dos emuladores Auth/Firestore, autentica no Google Cloud usando o segredo de service account já utilizado no deploy e publica `firestore.rules` antes do Hosting. A mudança ainda depende de CI da branch, revisão/merge e execução bem-sucedida do workflow de produção; até lá, não afirmar que essa automação está ativa.
+
+A publicação do Hosting e a publicação das regras são etapas distintas. O sucesso de uma não deve ser usado como evidência do sucesso da outra. O deploy só deve ocorrer depois dos testes de emulador; se a publicação das regras falhar, a etapa de Hosting não deve prosseguir.
