@@ -127,16 +127,17 @@ export async function runCucsAudit({
     foreign_household_denied_read: "A proteção contra leitura de dados de outro grupo familiar não foi confirmada.",
     cleanup: "O teste terminou, mas não foi possível remover um ou mais registros temporários."
   };
+  const authorizationFailures = [
+    [authorizationResult?.allowedCase !== true, "acesso aos próprios dados"],
+    [authorizationResult?.deniedCase !== true, "bloqueio de leitura de dados de outra conta"],
+    [authorizationResult?.sharedAllowedCase !== true, "acesso aos dados do grupo familiar"],
+    [authorizationResult?.householdDeniedCase !== true, "bloqueio de acesso a outro grupo familiar"]
+  ].filter(([failed]) => failed).map(([, label]) => label);
   const authorizationFailureMessage = !authorizationResult
     ? "O teste de permissões não foi executado nesta sessão."
     : authorizationStageMessages[authorizationResult.failedStage]
-      || (authorizationResult.failedAssertions?.length
-        ? "Não foi possível confirmar: " + authorizationResult.failedAssertions.map(item => ({
-            private_allowed: "acesso aos próprios dados",
-            private_denied: "bloqueio de leitura de dados de outra conta",
-            shared_allowed: "acesso aos dados do grupo familiar",
-            household_denied: "bloqueio de acesso a outro grupo familiar"
-          }[item] || "uma verificação de permissões")).join("; ") + "."
+      || (authorizationFailures.length
+        ? "Não foi possível confirmar: " + authorizationFailures.join("; ") + "."
         : "As permissões de acesso ainda não puderam ser comprovadas.");
 
   add(
