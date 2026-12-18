@@ -122,9 +122,11 @@ export async function runCucsAudit({
     private_write: "Não foi possível gravar o registro temporário da própria conta.",
     private_read: "O registro temporário da própria conta foi gravado, mas não pôde ser lido corretamente.",
     private_denied_read: "A proteção contra leitura de dados de outra conta não foi confirmada.",
+    private_denied: "A proteção contra leitura de dados de outra conta não foi confirmada.",
     shared_write: "Não foi possível gravar o registro temporário do grupo familiar.",
     shared_read: "O registro do grupo familiar foi gravado, mas não pôde ser lido corretamente.",
     foreign_household_denied_read: "A proteção contra leitura de dados de outro grupo familiar não foi confirmada.",
+    foreign_household_denied: "A proteção contra leitura de dados de outro grupo familiar não foi confirmada.",
     cleanup: "O teste terminou, mas não foi possível remover um ou mais registros temporários."
   };
   const authorizationFailures = [
@@ -158,6 +160,8 @@ export async function runCucsAudit({
           "private_denied_read_code=" + (authorizationResult.deniedReadCode || "NOT_REPORTED"),
           "household_denied_read_code=" + (authorizationResult.householdDeniedReadCode || "NOT_REPORTED"),
           "failed_assertions=" + ((authorizationResult.failedAssertions || []).join(",") || "none"),
+          "case_errors=" + (JSON.stringify(authorizationResult.caseErrors || {})),
+          "cleanup_error_codes=" + ((authorizationResult.cleanupErrorCodes || []).join(",") || "none"),
           "error_code=" + (authorizationResult.errorCode || "none")
         ].join(";")
       : "AUTHORIZATION_PROBE_NOT_RUN"
