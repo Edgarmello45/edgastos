@@ -1,6 +1,6 @@
 # CUCS — Central Unificada de Checagem e Segurança
 
-**Estado atual em 18/12/2026:** CI automatizada aprovada e deploy de produção concluído com sucesso na tentativa 4 do workflow `50357961940` (commit `567a17fde1644960435683f3ec60b94b53840207`). As etapas `Deploy Firestore security rules` e `Deploy Firebase Hosting` terminaram com sucesso. Aprovação operacional ainda pendente dos probes reais e da verificação cruzada de duas contas.  
+**Estado atual em 18/12/2026:** correção mais recente dos probes publicada na `main` no commit `e354fa36158429d85a7a94cf295c8df35fbb7d75`. A CI `50380876566` e o deploy `50380876557` (execução 42) terminaram com sucesso; no deploy, tanto `Deploy Firestore security rules` quanto `Deploy Firebase Hosting` foram concluídos. Aprovação operacional ainda pendente dos probes reais e da verificação cruzada de duas contas.  
 **Branch de trabalho:** `main`.  
 **Publicação:** regras Firestore e Hosting publicados pelo workflow `Deploy EdGastos to Firebase`, execução `50357961940`, tentativa 4.
 
@@ -77,7 +77,7 @@ Os testes dos emuladores cobrem criação/login/logout de identidade descartáve
 5. Validar separadamente eventual migração do histórico Uber; não há evidência de migração concluída nesta etapa.
 6. Observar os códigos técnicos seguros (`auth/...`) durante login real, caso haja falha.
 
-**Conclusão:** as regras Firestore e a versão CUCS do aplicativo estão publicadas. A CUCS permanece sem aprovação operacional (`warning`) até que os controles remotos e cruzados tenham evidências reais. Testes aprovados no emulador não devem ser apresentados como aprovação de produção.
+**Conclusão:** as regras Firestore e a versão corrigida da CUCS estão publicadas. A CI e o deploy mais recentes foram aprovados (commit `e354fa3`, CI `50380876566`, deploy `50380876557`), incluindo publicação das regras e Hosting. A CUCS permanece sem aprovação operacional (`warning`) até que os probes reais sejam executados em sessões autenticadas e a validação cruzada titular/Davi seja comprovada. Testes aprovados no emulador e deploy bem-sucedido não devem ser apresentados como aprovação operacional.
 
 
 ## 9. Registro de obstáculos e medidas adotadas
@@ -132,3 +132,10 @@ A inspeção do código publicado confirma que `js/app.js` chama `runCucsAudit` 
 **Limite importante da evidência:** esse probe de produção é executado com uma sessão por vez. Ele não comprova sozinho que a segunda conta (Davi) consegue ler exatamente o mesmo documento compartilhado criado pela conta titular, nem substitui uma sessão real independente com as duas contas. Os testes de emulador cobrem essa regra de compartilhamento entre identidades simuladas, mas não são a validação cruzada de produção. Permanecem pendentes: executar CUCS no aplicativo publicado em cada sessão autorizada, confirmar os quatro cenários em ambas as sessões, comprovar leitura cruzada do mesmo registro compartilhado e testar recuperação/concorrência/rede.
 
 **Estado operacional correto:** publicação concluída; CI e emuladores aprovados; CUCS ainda em `warning` até que as evidências reais e cruzadas acima sejam verificadas. Não marcar como aprovada apenas pelo sucesso do deploy.
+
+
+## 14. Atualização final de execução — 18/12/2026
+
+A correção dos IDs reservados nos probes negativos foi incorporada à `main` e o identificador de cache dos módulos foi renovado no commit `e354fa36158429d85a7a94cf295c8df35fbb7d75`. Para esse commit, a CI `50380876566` terminou com sucesso. O deploy `50380876557` também terminou com sucesso: validação, testes CUCS, testes Auth/Firestore Emulator, publicação das regras Firestore e publicação do Firebase Hosting, todas as etapas concluídas. A versão publicada contém os IDs válidos `cucs-forbidden-account-probe` e `cucs-forbidden-household` nos probes de autorização.
+
+**Única etapa de aprovação que depende de uso real:** abrir a versão publicada, autenticar separadamente com a conta titular e com a conta Davi, executar a auditoria CUCS em cada sessão e confirmar que os quatro cenários de autorização passam, inclusive a leitura do mesmo documento compartilhado criado pela primeira conta. Sem essa execução e evidência observável nas duas sessões, o status deve continuar `warning`; não simular nem registrar resultados não observados.
