@@ -139,7 +139,8 @@ export function createFirestoreCrossAccountProbe(database = db, storage = global
       };
     }
 
-    if (state?.status === "pending" && state.challengeId && state.creatorUid && state.nonce) {
+    if (state?.status === "pending" && state.challengeId && state.creatorUid && state.nonce
+      && Date.now() - Number(state.createdAt || 0) < CROSS_ACCOUNT_TTL_MS) {
       const ref = doc(database, "shared", REQUIRED_HOUSEHOLD_ID, "_cucs_cross_account", state.challengeId);
       try {
         const snapshot = await getDoc(ref);
