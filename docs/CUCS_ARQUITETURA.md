@@ -35,7 +35,7 @@ O arquivo versionado `firestore.rules` aplica estas políticas:
 - `/uber_jornadas/{journeyId}`: exige acesso EdGastos e claim de família `edgastos-familia`.
 - `/_cucs_healthchecks/{uid}/probes/{probeId}`: somente o próprio UID autorizado.
 
-As claims administrativas foram aplicadas e verificadas no Firebase Authentication para as duas contas autorizadas, com `edgastos_access=true` e `edgastos_household_id=edgastos-familia`. As regras versionadas nesta branch foram posteriormente publicadas com sucesso no projeto `edgastos-cd138` (compilação e liberação confirmadas pelo Firebase CLI). A publicação das regras não publica o aplicativo no Hosting e não comprova, por si só, os probes remotos.
+As claims administrativas foram aplicadas e verificadas no Firebase Authentication para as duas contas autorizadas, com `edgastos_access=true` e `edgastos_household_id=edgastos-familia`. **Correção de estado em 18/12/2026:** a versão atual de `firestore.rules` está versionada na `main`, mas a tentativa automatizada de publicação desta versão falhou antes de enviar as regras: a service account autenticou, porém recebeu HTTP 403 ao consultar `serviceusage.services.get` para `firestore.googleapis.com`. Portanto, não afirmar que esta revisão das regras foi publicada em produção até uma execução posterior terminar com sucesso. A publicação das regras não publica o aplicativo no Hosting e não comprova, por si só, os probes remotos.
 
 ## 5. Implementação e testes automatizados
 
@@ -104,3 +104,20 @@ A atualização de dezembro/2026 torna a evidência técnica visível na tela CU
 A revisão identificou que o workflow anterior publicava o Hosting, mas não executava o deploy das regras do Firestore. Isso permitia que o código e o arquivo `firestore.rules` versionado evoluíssem sem uma publicação automática correspondente. A branch `cucs/restore-firebase-rules-deploy-20261218` corrige essa lacuna: instala as dependências declaradas no `package.json` (`npm install`, pois o repositório ainda não possui lockfile), executa testes do núcleo e dos emuladores Auth/Firestore, autentica no Google Cloud usando o segredo de service account já utilizado no deploy e publica `firestore.rules` antes do Hosting. A mudança ainda depende de CI da branch, revisão/merge e execução bem-sucedida do workflow de produção; até lá, não afirmar que essa automação está ativa.
 
 A publicação do Hosting e a publicação das regras são etapas distintas. O sucesso de uma não deve ser usado como evidência do sucesso da outra. O deploy só deve ocorrer depois dos testes de emulador; se a publicação das regras falhar, a etapa de Hosting não deve prosseguir.
+
+
+## 12. Bloqueio IAM identificado no deploy de 18/12/2026
+
+O workflow de produção nº 50352762025 concluiu a validação com sucesso (testes do núcleo CUCS e Auth/Firestore Emulators), autenticou no Google Cloud, mas falhou na etapa `Deploy Firestore security rules`. O Firebase CLI tentou verificar se `firestore.googleapis.com` está habilitado e recebeu HTTP 403 `Permission denied to get service` da API Service Usage. O Hosting foi corretamente ignorado porque as regras não foram publicadas.
+
+**Causa confirmada:** a service account armazenada no segredo GitHub `FIREBASE_SERVICE_ACCOUNT_EDGASTOS_CD138` não tem permissão para consultar o estado dos serviços Google Cloud no projeto `edgastos-cd138`.
+
+**Correção mínima necessária no Google Cloud Console (não conceder Owner/Editor):**
+1. Identificar o e-mail da service account usada pelo segredo `FIREBASE_SERVICE_ACCOUNT_EDGASTOS_CD138` sem expor a chave JSON.
+2. No projeto `edgastos-cd138`, abrir IAM e conceder a essa service account o papel **Service Usage Viewer** (`roles/serviceusage.serviceUsageViewer`), que permite consultar os serviços habilitados.
+3. Confirmar que `firestore.googleapis.com` já está habilitado no projeto. Se não estiver, um administrador autorizado deve habilitá-lo; não ampliar automaticamente os privilégios da service account de deploy para administrar APIs.
+4. Reexecutar o workflow **Deploy EdGastos to Firebase** na branch `main`. Exigir sucesso explícito em `Deploy Firestore security rules` e depois em `Deploy Firebase Hosting`.
+
+A role Service Usage Viewer é deliberadamente menor que Service Usage Admin e não concede permissão para habilitar/desabilitar APIs. Se, após essa correção, o deploy avançar e apontar falta de permissão específica de publicação do Firestore, conceder somente a role mínima documentada para a operação de deploy de regras, após confirmar o erro exato.
+
+**Evidência de estado:** CI do commit `84d2a954d27383b1d81b7618091cdfeec503ec99` passou; workflow de deploy nº 50352762025 falhou exclusivamente na etapa de publicação das regras por 403 Service Usage. O deploy de Hosting foi ignorado por segurança. A CUCS permanece pendente e não aprovada em produção até resolver IAM, publicar regras e executar probes reais com as duas sessões autorizadas.
