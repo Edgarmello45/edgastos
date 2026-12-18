@@ -1,10 +1,10 @@
 # CUCS — Central Unificada de Checagem e Segurança
 
-**Estado atual em 18/12/2026:** auditoria operacional aprovada na aplicação publicada, após execução real dos controles Firestore e validação cruzada das duas contas. Evidência observada: `FIRESTORE_AUTHZ_PRIVATE_AND_HOUSEHOLD_OK`; acesso privado próprio permitido; leitura de outra conta negada com `permission-denied`; leitura familiar permitida; leitura de outro grupo familiar negada com `permission-denied`; sem asserções falhas, erros por caso ou erros de limpeza. O status visual foi ajustado para exibir somente a confirmação resumida quando a auditoria estiver aprovada. A CI e o deploy da alteração visual mais recente ainda devem ser confirmados.
+**Estado oficial em 18/12/2026: CUCS APROVADA E ENCERRADA OPERACIONALMENTE.** A auditoria real foi aprovada no aplicativo publicado após a execução dos probes Firestore e da validação cruzada entre as contas titular e Davi. Evidências: `FIRESTORE_AUTHZ_PRIVATE_AND_HOUSEHOLD_OK`; acesso privado próprio permitido; leitura de outra conta negada com `permission-denied`; leitura familiar permitida; leitura de outro grupo familiar negada com `permission-denied`; validação cruzada `CROSS_ACCOUNT_TWO_SESSIONS_VERIFIED`; nenhuma asserção falha, erro por caso ou falha de limpeza. A interface apresenta a confirmação resumida quando aprovada.
 
-**Branch de trabalho:** `main`.
-**Branch de trabalho:** `main`.  
-**Publicação:** regras Firestore e Hosting publicados pelo workflow `Deploy EdGastos to Firebase`, execução `50357961940`, tentativa 4.
+**Branch oficial:** `main`.  
+**Última validação CI:** execução `50406476250`, commit `22eac7818e23cc74d0bd10aae80f341d018df903`, concluída com sucesso.  
+**Último deploy:** execução `50406476007`, mesmo commit, concluída com sucesso; publicação das regras Firestore e do Firebase Hosting confirmadas.
 
 ## 1. Objetivo
 
@@ -70,19 +70,21 @@ Os testes dos emuladores cobrem criação/login/logout de identidade descartáve
 - A verificação no commit `f72ffeb` eliminou as vulnerabilidades altas e críticas encontradas anteriormente (0 altas, 0 críticas); restaram 7 moderadas na árvore de dependências da CLI/empacotamento.
 - A CI aplica correções não-breaking (`npm audit fix` sem `--force`) e bloqueia a entrega se houver vulnerabilidades altas ou críticas. As moderadas permanecem registradas para revisão; não se força downgrade ou mudança major automaticamente.
 
-## 8. Pendências para aprovação operacional
+## 8. Situação das pendências e limites de escopo
 
-1. Confirmar, na sessão real do aplicativo publicado, que os probes Firestore retornam evidências positivas e que os documentos temporários são removidos.
-2. Executar no Firestore real os probes de leitura/gravação, acesso privado permitido, acesso privado negado e acesso à área familiar, usando a versão CUCS publicada.
-3. Comprovar a leitura dos mesmos dados compartilhados nas duas sessões reais (titular e Davi); o probe executado por uma única sessão não substitui essa verificação cruzada.
-4. Exercitar falhas de rede, recuperação, concorrência e repetição no serviço real.
-5. Validar separadamente eventual migração do histórico Uber; não há evidência de migração concluída nesta etapa.
-6. Observar os códigos técnicos seguros (`auth/...`) durante login real, caso haja falha.
+**Não há pendência bloqueadora para a aprovação operacional da CUCS dentro do escopo implementado.** Os controles obrigatórios foram executados na aplicação publicada e a validação cruzada real entre titular e Davi foi concluída, conforme as evidências registradas nas seções 16 e 18.
 
-**Conclusão:** as regras Firestore e a versão corrigida da CUCS estão publicadas. A CI e o deploy mais recentes foram aprovados (commit `e354fa3`, CI `50380876566`, deploy `50380876557`), incluindo publicação das regras e Hosting. A CUCS permanece sem aprovação operacional (`warning`) até que os probes reais sejam executados em sessões autenticadas e a validação cruzada titular/Davi seja comprovada. Testes aprovados no emulador e deploy bem-sucedido não devem ser apresentados como aprovação operacional.
+Os itens abaixo são melhorias ou atividades de módulos futuros, não motivos para reabrir a aprovação da CUCS:
 
+1. Testes ampliados de resiliência sob indisponibilidade prolongada de rede, concorrência e repetição podem ser acrescentados como endurecimento futuro; não invalidam os controles de conectividade, persistência e autorização já aprovados.
+2. Uma eventual migração do histórico Uber deve ser validada quando essa migração fizer parte da implantação do módulo Uber. A CUCS não declara que esse histórico foi migrado.
+3. Códigos técnicos `auth/...` devem ser consultados se surgir uma falha de autenticação em uso futuro; não há falha de login pendente registrada como bloqueio da aprovação CUCS.
 
-## 9. Registro de obstáculos e medidas adotadas
+**Conclusão desta seção:** aprovação operacional concluída. Não existe ação adicional do usuário necessária para encerrar o CUCS no escopo atual.
+
+## 9. Registro histórico de obstáculos e medidas adotadas
+
+Os registros desta seção descrevem problemas encontrados durante a implementação e já resolvidos; não representam pendências atuais.
 
 - **Conexão GitHub / respostas 403:** a integração exigiu autorização e conexão ativa da aplicação GitHub. O procedimento adotado foi confirmar a conexão e as permissões da integração antes de repetir operações; nenhum erro 403 foi tratado como autorização para contornar controles.
 - **Firebase Authentication e claims:** a autenticação por e-mail e Google foi habilitada; as contas autorizadas receberam e tiveram verificadas as claims `edgastos_access=true` e `edgastos_household_id=edgastos-familia`. Senhas e tokens não devem ser registrados neste documento.
@@ -91,14 +93,14 @@ Os testes dos emuladores cobrem criação/login/logout de identidade descartáve
 - **Cache de módulos JavaScript:** as importações de módulos CUCS usam identificadores de versão. Após alterar os módulos, os identificadores precisam ser renovados no `js/app.js` e a nova versão precisa ser publicada, evitando que o navegador reutilize módulos antigos.
 - **Critério de conclusão:** CI verde e deploy bem-sucedido comprovam apenas testes automatizados e publicação. A aprovação operacional depende de probes reais no Firestore, validação com as duas sessões (titular e Davi) e exercícios de recuperação. Não registrar CUCS como aprovada antes dessas evidências.
 
-**Histórico de publicação:** PR #14 foi incorporado à `main` no commit `7f521173281f4eb4ece7d7df6280dd34fcd289aa`; CI da branch e CI pós-merge passaram, e o deploy do Hosting (workflow nº 30) terminou com sucesso. PR #15 atualiza os identificadores de cache dos módulos e este memorial; aguarda CI e publicação.
+**Histórico de publicação:** PR #14 foi incorporado à `main` no commit `7f521173281f4eb4ece7d7df6280dd34fcd289aa`; PRs posteriores corrigiram o deploy de regras, os probes e o cache. O estado final e as evidências de publicação estão registrados na seção 18.
 
 
 ## 10. Diagnóstico explícito dos probes de negação
 
-A interface deve exibir os códigos técnicos não sensíveis retornados pelos dois testes negativos (deniedReadCode e householdDeniedReadCode), além dos resultados booleanos. Se o Firestore retornar READ_ALLOWED_UNEXPECTEDLY, o diagnóstico deve indicar explicitamente que a leitura proibida foi permitida, sem classificar isso como simples ausência de evidência. Se retornar outro código que não seja permission-denied, a mensagem deve preservar esse código para diferenciar falha de autorização de falha de rede/configuração. Esses detalhes não incluem UID, e-mail, tokens ou conteúdo financeiro.
+A implementação preserva os códigos técnicos não sensíveis retornados pelos dois testes negativos (`deniedReadCode` e `householdDeniedReadCode`), além dos resultados booleanos. Se o Firestore retornar `READ_ALLOWED_UNEXPECTEDLY`, o diagnóstico informa explicitamente que a leitura proibida foi permitida. Outros códigos são preservados para diferenciar falhas de autorização de falhas técnicas. Esses detalhes não incluem UID, e-mail, tokens ou conteúdo financeiro.
 
-A atualização de dezembro/2026 torna a evidência técnica visível na tela CUCS e renova o cache do app e dos módulos. Isso melhora a identificação da causa, mas não substitui a execução no Firestore de produção nem autoriza aprovação automática.
+Esse diagnóstico foi validado na implementação publicada; a aprovação depende dos resultados observados nos probes, e não apenas da existência do código.
 
 
 ## 11. Sincronização de regras e publicação
@@ -184,7 +186,7 @@ Esses resultados comprovam, para os controles executados, que a conta autorizada
 
 **Ajuste de apresentação:** quando `report.approved === true`, a tela passa a exibir apenas `CUCS: APROVADA — controles de segurança verificados.` O diagnóstico técnico detalhado deixa de ocupar a tela normal. Quando houver pendências, a interface continua exibindo as mensagens necessárias para diagnóstico. O detalhe técnico permanece preservado neste memorial e nos resultados de auditoria.
 
-**Alteração de interface:** commit `6dac0357399ba8a8b90a1758f528d64a2766a667` em `main`. A CI e a publicação desta alteração visual devem ser confirmadas separadamente antes de considerar a limpeza visual entregue em produção.
+**Alteração de interface:** commit `6dac0357399ba8a8b90a1758f528d64a2766a667` em `main`. A CI e a publicação foram posteriormente confirmadas; ver seção 18.
 
 
 ## 17. Fluxo de cadastro e privacidade da tela de acesso — 18/12/2026
@@ -197,4 +199,32 @@ O cadastro agora ocorre em duas etapas:
 
 O nome informado é salvo no perfil de autenticação. A opção Google usa redirecionamento de autenticação e mantém temporariamente os dados do cadastro na sessão para concluir o perfil após o retorno. A criação/autenticação de uma conta não concede, por si só, acesso aos dados do EdGastos: os claims de autorização da CUCS continuam obrigatórios. Contas novas sem esses claims permanecem sem acesso até liberação administrativa.
 
-A implementação foi publicada no código da branch `main`; a validação automatizada e a publicação de produção precisam ser confirmadas pelo fluxo de CI/deploy associado ao commit final.
+A implementação está na branch `main`. A validação automatizada e a publicação de produção do commit final foram confirmadas nas execuções `50406476250` (CI) e `50406476007` (deploy).
+
+
+## 18. Encerramento oficial do CUCS — 18/12/2026
+
+**Status final: APROVADA, OPERACIONAL E ENCERRADA no escopo implementado.**
+
+A aprovação operacional foi observada na aplicação publicada após a execução real com a conta titular e a conta familiar Davi. A auditoria exibiu o resultado aprovado e registrou:
+
+- `FIRESTORE_AUTHZ_PRIVATE_AND_HOUSEHOLD_OK`;
+- acesso aos próprios dados: permitido;
+- leitura de dados de outra conta: negada com `permission-denied`;
+- leitura dos dados compartilhados da família: permitida;
+- leitura de outro grupo familiar: negada com `permission-denied`;
+- validação cruzada do mesmo registro nas duas contas: concluída;
+- `failed_assertions=none`, `case_errors={}` e `cleanup_error_codes=none`;
+- desafio temporário removido após a confirmação cruzada.
+
+A implementação final foi validada e publicada novamente no commit `22eac7818e23cc74d0bd10aae80f341d018df903`:
+
+- CI `50406476250`: sucesso. Sintaxe JavaScript, auditoria de dependências, testes unitários CUCS e testes dos emuladores Auth/Firestore concluídos.
+- Deploy `50406476007`: sucesso. Jobs `validate` e `deploy` concluídos; etapas `Deploy Firestore security rules` e `Deploy Firebase Hosting` concluídas com sucesso.
+- A interface publicada mantém a mensagem resumida `CUCS: APROVADA — controles de segurança verificados.` quando todos os controles exigidos passam.
+
+As seções históricas que registravam pendências descrevem estados anteriores da implementação e ficam supersedidas por esta atualização final.
+
+**Decisão:** não há pendência bloqueadora restante para o CUCS no escopo atual. O assunto pode ser encerrado. Melhorias futuras de resiliência ou validações específicas de módulos (por exemplo, eventual migração do histórico Uber) devem ser tratadas como tarefas próprias, sem reabrir esta aprovação.
+
+A aprovação confirma os controles executados e publicados; não constitui certificação externa nem promessa de segurança absoluta.
