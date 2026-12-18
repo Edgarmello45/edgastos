@@ -185,3 +185,16 @@ Esses resultados comprovam, para os controles executados, que a conta autorizada
 **Ajuste de apresentação:** quando `report.approved === true`, a tela passa a exibir apenas `CUCS: APROVADA — controles de segurança verificados.` O diagnóstico técnico detalhado deixa de ocupar a tela normal. Quando houver pendências, a interface continua exibindo as mensagens necessárias para diagnóstico. O detalhe técnico permanece preservado neste memorial e nos resultados de auditoria.
 
 **Alteração de interface:** commit `6dac0357399ba8a8b90a1758f528d64a2766a667` em `main`. A CI e a publicação desta alteração visual devem ser confirmadas separadamente antes de considerar a limpeza visual entregue em produção.
+
+
+## 17. Fluxo de cadastro e privacidade da tela de acesso — 18/12/2026
+
+A tela de autenticação foi ajustada para limpar os campos de e-mail e senha após login bem-sucedido, ao sair da conta e quando a sessão termina. O preenchimento automático visual dos campos foi harmonizado com o fundo verde-claro da identidade visual, inclusive nos navegadores baseados em Chromium.
+
+O cadastro agora ocorre em duas etapas:
+1. Nome, sobrenome e e-mail.
+2. Escolha entre criar credenciais de e-mail e senha (com confirmação da senha) ou continuar com uma conta Google ativa.
+
+O nome informado é salvo no perfil de autenticação. A opção Google usa redirecionamento de autenticação e mantém temporariamente os dados do cadastro na sessão para concluir o perfil após o retorno. A criação/autenticação de uma conta não concede, por si só, acesso aos dados do EdGastos: os claims de autorização da CUCS continuam obrigatórios. Contas novas sem esses claims permanecem sem acesso até liberação administrativa.
+
+A implementação foi publicada no código da branch `main`; a validação automatizada e a publicação de produção precisam ser confirmadas pelo fluxo de CI/deploy associado ao commit final.
