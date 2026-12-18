@@ -94,6 +94,10 @@ test("auditoria só aprova com evidências privadas e de household positivas e n
       ok: true, allowedCase: true, deniedCase: true,
       sharedAllowedCase: true, householdDeniedCase: true,
       code: "AUTHZ_PRIVATE_AND_HOUSEHOLD_OK"
+    }),
+    crossAccountProbe: async () => ({
+      ok: true, code: "CROSS_ACCOUNT_TWO_SESSIONS_VERIFIED",
+      creatorUid: "user-1", verifierUid: "user-2"
     })
   });
   assert.equal(result.approved, true);
@@ -216,4 +220,27 @@ test("diagnóstico CUCS expõe código técnico quando a negação não retorna 
   const message = result.checks.find(x => x.id === "authorization_rules").message;
   assert.match(message, /Firestore: unavailable/);
   assert.match(message, /Firestore: failed-precondition/);
+});
+
+
+test("auditoria não aprova sem confirmação de duas sessões reais", async () => {
+  const map = new Map();
+  const storage = { setItem:(k,v)=>map.set(k,v), getItem:k=>map.get(k), removeItem:k=>map.delete(k) };
+  const result = await runCucsAudit({
+    configured: true, user: { uid: "user-1" }, authorized: true, storage,
+    persistence: { healthCheck: async () => ({ ok: true }) },
+    authorizationProbe: async () => ({
+      ok: true, allowedCase: true, deniedCase: true,
+      sharedAllowedCase: true, householdDeniedCase: true
+    }),
+    crossAccountProbe: async () => ({
+      ok: false, code: "CROSS_ACCOUNT_CHALLENGE_CREATED",
+      stage: "awaiting_second_account"
+    })
+  });
+  assert.equal(result.approved, false);
+  assert.equal(result.status, "warning");
+  const check = result.checks.find(x => x.id === "cross_account_access");
+  assert.equal(check.ok, false);
+  assert.match(check.message, /Saia desta conta/);
 });
