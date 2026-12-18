@@ -120,6 +120,7 @@ if (configured) {
 
     if (user && !authorized) {
       showLoginScreen();
+      clearRegistrationFields();
       err.textContent = "Conta criada/autenticada, mas ainda sem autorização para acessar o EdGastos. Solicite a liberação do administrador.";
     }
 
@@ -153,8 +154,18 @@ byId("loginBtn").onclick = async () => {
   }
 };
 
-byId("registerBtn").onclick = () => {
+byId("registerBtn").onclick = async () => {
+  if (auth?.currentUser) {
+    try {
+      await signOut(auth);
+    } catch {
+      err.textContent = "Saia da conta atual antes de iniciar um novo cadastro.";
+      return;
+    }
+  }
+  clearLoginCredentials();
   clearRegistrationFields();
+  err.textContent = "";
   showRegistrationStep(1);
 };
 byId("registerCancelOneBtn").onclick = showLoginScreen;
