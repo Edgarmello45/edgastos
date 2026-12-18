@@ -1,8 +1,8 @@
 # CUCS — Central Unificada de Checagem e Segurança
 
-**Estado atual:** estrutura e testes automatizados implementados; regras Firestore publicadas em produção; aprovação operacional ainda pendente dos probes reais, verificação cruzada de duas contas e testes de recuperação.  
-**Branch de trabalho:** `cucs/automated-test-identity`  
-**Publicação:** a versão CUCS está publicada no Firebase Hosting; os testes de identidade descartável descritos abaixo rodam somente nos emuladores.
+**Estado atual:** correção dos probes independentes incorporada à `main`; CI automatizada aprovada; deploy do Hosting confirmado. Aprovação operacional ainda pendente dos probes reais, verificação cruzada de duas contas e testes de recuperação.  
+**Branch de trabalho:** `main` (correções incorporadas via PR #14; atualização de cache e deste memorial em PR #15).  
+**Publicação:** versão com probes independentes publicada no Firebase Hosting pelo workflow nº 30. A atualização de cache dos módulos e deste memorial depende da conclusão do PR #15 e do respectivo deploy.
 
 ## 1. Objetivo
 
@@ -48,6 +48,8 @@ As claims administrativas foram aplicadas e verificadas no Firebase Authenticati
 - Testes de autenticação: `tests/auth-emulator.test.mjs`, cria uma identidade descartável no Firebase Authentication Emulator, autentica, encerra a sessão e remove a conta ao final.
 - CI: `.github/workflows/cucs-ci.yml`, executa os testes do núcleo, autenticação no Auth Emulator e regras no Firestore Emulator em pull requests e atualizações de branches.
 
+Os probes de autorização em produção executam quatro cenários isolados: acesso privado próprio permitido, leitura de outra conta negada, acesso familiar permitido e leitura de outro grupo familiar negada. Cada cenário é executado independentemente, preservando código e erro por caso; uma falha não deve impedir a coleta dos demais resultados. Os documentos temporários usam IDs exclusivos e devem ser removidos ao final. A CUCS só marca autorização como aprovada quando os quatro resultados esperados são comprovados. A CI do PR #14 (execução nº 121) passou integralmente, incluindo testes de sintaxe, dependências, núcleo CUCS e emuladores.
+
 Os testes dos emuladores cobrem criação/login/logout de identidade descartável; dados privados com leitura, criação, alteração e exclusão por UID; dados compartilhados com operações permitidas e negadas por família; jornadas Uber com leitura e escrita autorizadas/negadas; probes CUCS com ciclo completo e confirmação de limpeza; e identidade sem claims. Esses testes são automatizados e não alteram o Firebase de produção. A identidade de teste é efêmera e não possui senha nem conta permanente.
 
 ## 6. Prevenção de perda e migração
@@ -76,3 +78,15 @@ Os testes dos emuladores cobrem criação/login/logout de identidade descartáve
 6. Observar os códigos técnicos seguros (`auth/...`) durante login real, caso haja falha.
 
 **Conclusão:** as regras Firestore e a versão CUCS do aplicativo estão publicadas. A CUCS permanece sem aprovação operacional (`warning`) até que os controles remotos e cruzados tenham evidências reais. Testes aprovados no emulador não devem ser apresentados como aprovação de produção.
+
+
+## 9. Registro de obstáculos e medidas adotadas
+
+- **Conexão GitHub / respostas 403:** a integração exigiu autorização e conexão ativa da aplicação GitHub. O procedimento adotado foi confirmar a conexão e as permissões da integração antes de repetir operações; nenhum erro 403 foi tratado como autorização para contornar controles.
+- **Firebase Authentication e claims:** a autenticação por e-mail e Google foi habilitada; as contas autorizadas receberam e tiveram verificadas as claims `edgastos_access=true` e `edgastos_household_id=edgastos-familia`. Senhas e tokens não devem ser registrados neste documento.
+- **Regras e testes:** as regras do Firestore permanecem restritivas. Testes automatizados usam emuladores e identidades descartáveis; eles não substituem validação no projeto de produção.
+- **Diagnóstico de autorização:** os probes foram separados por cenário e passaram a preservar códigos de erro, asserções não atendidas e falhas de limpeza. Isso melhora a capacidade de identificar exatamente qual controle não foi comprovado, sem enfraquecer regras.
+- **Cache de módulos JavaScript:** as importações de módulos CUCS usam identificadores de versão. Após alterar os módulos, os identificadores precisam ser renovados no `js/app.js` e a nova versão precisa ser publicada, evitando que o navegador reutilize módulos antigos.
+- **Critério de conclusão:** CI verde e deploy bem-sucedido comprovam apenas testes automatizados e publicação. A aprovação operacional depende de probes reais no Firestore, validação com as duas sessões (titular e Davi) e exercícios de recuperação. Não registrar CUCS como aprovada antes dessas evidências.
+
+**Histórico de publicação:** PR #14 foi incorporado à `main` no commit `7f521173281f4eb4ece7d7df6280dd34fcd289aa`; CI da branch e CI pós-merge passaram, e o deploy do Hosting (workflow nº 30) terminou com sucesso. PR #15 atualiza os identificadores de cache dos módulos e este memorial; aguarda CI e publicação.
