@@ -51,9 +51,9 @@ export function createFirestoreAuthorizationProbe(database = db) {
     if (!database || !user?.uid) return { ok: false, code: "FIRESTORE_OR_USER_UNAVAILABLE" };
     const id = newProbeId();
     const ownRef = doc(database, "users", user.uid, "cucs_probes", id);
-    const foreignRef = doc(database, "users", "__cucs_forbidden_probe__", "cucs_probes", id);
+    const foreignRef = doc(database, "users", "cucs-forbidden-account-probe", "cucs_probes", id);
     const sharedRef = doc(database, "shared", REQUIRED_HOUSEHOLD_ID, "_cucs_probes", user.uid + "-" + id);
-    const foreignSharedRef = doc(database, "shared", "__cucs_forbidden_household__", "_cucs_probes", id);
+    const foreignSharedRef = doc(database, "shared", "cucs-forbidden-household", "_cucs_probes", id);
     const nonce = newProbeId();
     const out = {
       ok: false, allowedCase: false, deniedCase: false, sharedAllowedCase: false,
