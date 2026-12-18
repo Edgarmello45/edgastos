@@ -60,6 +60,39 @@
       <div id="loginError" class="error" role="alert"></div>
     </div>
 
+    <section id="registerStepOne" class="register-content" hidden>
+      <h2 class="login-welcome">Criar sua <span>conta</span></h2>
+      <p class="login-subtitle">Primeiro, vamos identificar você.</p>
+      <label class="field" for="registerFirstName">Nome</label>
+      <div class="login-input-wrap"><input id="registerFirstName" type="text" autocomplete="given-name" placeholder="Seu nome"></div>
+      <label class="field" for="registerLastName">Sobrenome</label>
+      <div class="login-input-wrap"><input id="registerLastName" type="text" autocomplete="family-name" placeholder="Seu sobrenome"></div>
+      <label class="field" for="registerEmail">E-mail</label>
+      <div class="login-input-wrap"><input id="registerEmail" type="email" autocomplete="email" placeholder="seuemail@exemplo.com"></div>
+      <button id="registerContinueBtn" class="primary login-submit" type="button">Continuar</button>
+      <button id="registerCancelOneBtn" class="login-register" type="button">Voltar para entrar</button>
+      <div id="registerErrorOne" class="error" role="alert"></div>
+    </section>
+
+    <section id="registerStepTwo" class="register-content" hidden>
+      <h2 class="login-welcome">Proteja sua <span>conta</span></h2>
+      <p class="login-subtitle">Escolha como deseja acessar o EdGastos.</p>
+      <label class="field" for="registerEmailConfirm">E-mail informado</label>
+      <div class="login-input-wrap"><input id="registerEmailConfirm" type="email" readonly></div>
+      <label class="field" for="registerPassword">Crie uma senha</label>
+      <div class="login-input-wrap"><input id="registerPassword" type="password" autocomplete="new-password" placeholder="Mínimo de 6 caracteres"></div>
+      <label class="field" for="registerPasswordConfirm">Confirme a senha</label>
+      <div class="login-input-wrap"><input id="registerPasswordConfirm" type="password" autocomplete="new-password" placeholder="Digite a senha novamente"></div>
+      <button id="createEmailAccountBtn" class="primary login-submit" type="button">Cadastrar com e-mail e senha</button>
+      <div class="register-divider"><span>ou</span></div>
+      <button id="registerGoogleBtn" class="google-register" type="button">
+        <span class="google-mark" aria-hidden="true">G</span>
+        Continuar com Google
+      </button>
+      <button id="registerBackBtn" class="login-register" type="button">Voltar</button>
+      <div id="registerErrorTwo" class="error" role="alert"></div>
+    </section>
+
     <footer class="login-footer">
       <div class="login-footer-rule"></div>
       <svg viewBox="0 0 70 58" aria-hidden="true">
@@ -129,5 +162,5 @@
 </section>
 <div class="foot">EdGastos • Primeira versão em construção</div></div></main>
 
-<script type="module" src="./js/app.js?v=cucs-20261218-10"></script>
+<script type="module" src="./js/app.js?v=auth-20261218-01"></script>
 </body></html>
