@@ -8,8 +8,8 @@ import {
 } from "./firebase.js";
 
 import { initializeUber } from "./modules/uber.js";
-import { runCucsAudit } from "./core/cucs.mjs?v=cucs-20261218-9";
-import { createFirestorePersistenceProbe, createFirestoreAuthorizationProbe } from "./firebase-firestore.js?v=cucs-20261218-9";
+import { runCucsAudit } from "./core/cucs.mjs?v=cucs-20261218-10";
+import { createFirestorePersistenceProbe, createFirestoreAuthorizationProbe, createFirestoreCrossAccountProbe } from "./firebase-firestore.js?v=cucs-20261218-10";
 
 const REQUIRED_HOUSEHOLD_ID = "edgastos-familia";
 const login = document.getElementById("login");
@@ -38,7 +38,8 @@ if (configured) {
       online: typeof navigator === "undefined" ? true : navigator.onLine,
       storage: typeof localStorage === "undefined" ? null : localStorage,
       persistence: authorized ? createFirestorePersistenceProbe() : null,
-      authorizationProbe: authorized ? createFirestoreAuthorizationProbe() : null
+      authorizationProbe: authorized ? createFirestoreAuthorizationProbe() : null,
+      crossAccountProbe: authorized ? createFirestoreCrossAccountProbe() : null
     });
 
     const canEnter = Boolean(user && authorized);
