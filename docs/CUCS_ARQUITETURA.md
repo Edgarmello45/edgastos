@@ -90,3 +90,10 @@ Os testes dos emuladores cobrem criação/login/logout de identidade descartáve
 - **Critério de conclusão:** CI verde e deploy bem-sucedido comprovam apenas testes automatizados e publicação. A aprovação operacional depende de probes reais no Firestore, validação com as duas sessões (titular e Davi) e exercícios de recuperação. Não registrar CUCS como aprovada antes dessas evidências.
 
 **Histórico de publicação:** PR #14 foi incorporado à `main` no commit `7f521173281f4eb4ece7d7df6280dd34fcd289aa`; CI da branch e CI pós-merge passaram, e o deploy do Hosting (workflow nº 30) terminou com sucesso. PR #15 atualiza os identificadores de cache dos módulos e este memorial; aguarda CI e publicação.
+
+
+## 10. Diagnóstico explícito dos probes de negação
+
+A interface deve exibir os códigos técnicos não sensíveis retornados pelos dois testes negativos (deniedReadCode e householdDeniedReadCode), além dos resultados booleanos. Se o Firestore retornar READ_ALLOWED_UNEXPECTEDLY, o diagnóstico deve indicar explicitamente que a leitura proibida foi permitida, sem classificar isso como simples ausência de evidência. Se retornar outro código que não seja permission-denied, a mensagem deve preservar esse código para diferenciar falha de autorização de falha de rede/configuração. Esses detalhes não incluem UID, e-mail, tokens ou conteúdo financeiro.
+
+A atualização de dezembro/2026 torna a evidência técnica visível na tela CUCS e renova o cache do app e dos módulos. Isso melhora a identificação da causa, mas não substitui a execução no Firestore de produção nem autoriza aprovação automática.

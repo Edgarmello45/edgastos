@@ -180,3 +180,40 @@ test("CUCS explica em português a etapa de gravação familiar que falhou", asy
     /gravar o registro temporário do grupo familiar/
   );
 });
+
+
+test("diagnóstico CUCS identifica quando uma leitura proibida foi inesperadamente permitida", async () => {
+  const result = await runCucsAudit({
+    configured: true, user: { uid: "user-1" }, authorized: true,
+    storage: null,
+    persistence: { healthCheck: async () => ({ ok: true }) },
+    authorizationProbe: async () => ({
+      ok: false, allowedCase: true, deniedCase: false,
+      sharedAllowedCase: true, householdDeniedCase: false,
+      deniedReadCode: "READ_ALLOWED_UNEXPECTEDLY",
+      householdDeniedReadCode: "permission-denied",
+      code: "FIRESTORE_AUTHZ_TEST_INCOMPLETE"
+    })
+  });
+  const check = result.checks.find(x => x.id === "authorization_rules");
+  assert.equal(result.approved, false);
+  assert.match(check.message, /foi permitida pelo Firestore/);
+});
+
+test("diagnóstico CUCS expõe código técnico quando a negação não retorna permission-denied", async () => {
+  const result = await runCucsAudit({
+    configured: true, user: { uid: "user-1" }, authorized: true,
+    storage: null,
+    persistence: { healthCheck: async () => ({ ok: true }) },
+    authorizationProbe: async () => ({
+      ok: false, allowedCase: true, deniedCase: false,
+      sharedAllowedCase: true, householdDeniedCase: false,
+      deniedReadCode: "unavailable",
+      householdDeniedReadCode: "failed-precondition",
+      code: "FIRESTORE_AUTHZ_TEST_INCOMPLETE"
+    })
+  });
+  const message = result.checks.find(x => x.id === "authorization_rules").message;
+  assert.match(message, /Firestore: unavailable/);
+  assert.match(message, /Firestore: failed-precondition/);
+});
