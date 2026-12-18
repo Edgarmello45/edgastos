@@ -137,7 +137,7 @@ export async function runCucsAudit({
             shared_allowed: "acesso aos dados do grupo familiar",
             household_denied: "bloqueio de acesso a outro grupo familiar"
           }[item] || "uma verificação de permissões")).join("; ") + "."
-        : "As permissões de acesso ainda não puderam ser comprovadas."));
+        : "As permissões de acesso ainda não puderam ser comprovadas.");
 
   add(
     "authorization_rules",
