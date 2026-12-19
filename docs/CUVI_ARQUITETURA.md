@@ -1,0 +1,65 @@
+# CUVI — Central Unificada Visual e de Interfaces
+**Projeto:** EdGastos  
+**Versão inicial:** 0.1  
+**Estado:** criado — em definição visual  
+**Responsável pela aprovação visual:** usuário
+
+## 1. Finalidade
+O CUVI é a frente responsável por transformar a identidade visual oficial do EdGastos em um sistema visual documentado, consistente e tecnicamente reproduzível nas telas do aplicativo.
+
+O CUVI complementa o CUCS, mas não substitui suas responsabilidades:
+- **CUCS:** checagem, segurança e integridade.
+- **CUVI:** identidade visual, padrões de interface, componentes visuais e fidelidade de reprodução.
+
+## 2. Fonte oficial da identidade
+A imagem da marca enviada pelo usuário nesta conversa é a referência visual inicial e obrigatória do CUVI.
+
+Regras:
+- Preservar o símbolo, o lettering, a composição, as cores, os degradês e o slogan exatamente conforme a marca aprovada.
+- Não criar outra logo, não reinterpretar o símbolo e não substituir a identidade por uma alternativa.
+- Não declarar códigos exatos de cor, família tipográfica ou medidas sem extração/verificação técnica e aprovação.
+- A imagem enviada ainda precisa ser incorporada ao repositório como ativo oficial, mantendo o arquivo original sem alterações. Até isso ocorrer, não presumir um caminho ou nome de arquivo.
+
+## 3. Escopo
+1. Consolidar o manual da identidade visual a partir da marca aprovada.
+2. Extrair e registrar paleta, tipografia, proporções, margens e regras de aplicação.
+3. Definir a arquitetura das telas padrão do aplicativo.
+4. Criar componentes visuais reutilizáveis e responsivos.
+5. Documentar regras de implementação para evitar CSS conflitante e reprodução improvisada.
+6. Validar as telas em dispositivos móveis antes de qualquer aprovação.
+
+## 4. Ordem de trabalho
+### Fase 1 — Identidade da marca
+- Registrar a imagem-mestra aprovada.
+- Levantar os elementos visuais observáveis.
+- Medir cores e proporções a partir do arquivo original.
+- Identificar tipografia ou registrar alternativas apenas para aprovação.
+- Produzir as regras de uso e as aplicações permitidas.
+
+### Fase 2 — Sistema visual
+- Definir cores semânticas e tokens.
+- Definir tipografia, escalas, espaçamentos, raios, sombras e ícones.
+- Definir cabeçalho, navegação, cartões, campos, botões, tabelas e estados.
+- Documentar responsividade e acessibilidade.
+
+### Fase 3 — Telas padrão
+- Definir primeiro a tela principal interna e os modelos estruturais comuns.
+- Depois definir padrões de consulta, lançamento, detalhes e relatórios.
+- Não confundir telas padrão com abas/módulos funcionais.
+
+### Fase 4 — Implementação e validação
+- Implementar os componentes a partir dos padrões aprovados.
+- Conferir visualmente no celular e em diferentes alturas de tela.
+- Corrigir a origem de conflitos de estilo; não empilhar remendos.
+- Uma tela só será considerada aprovada após validação visual do usuário. Deploy ou teste técnico, isoladamente, não equivalem a aprovação visual.
+
+## 5. Limites e controle de mudanças
+- O CUVI não altera a identidade aprovada por conveniência técnica.
+- Toda mudança na marca ou em seus elementos exige aprovação expressa do usuário.
+- Decisões ainda não confirmadas devem ser marcadas como **PENDENTES DE DEFINIÇÃO**, nunca apresentadas como aprovadas.
+- Cada etapa deve registrar evidência, arquivo alterado, versão e estado de aprovação.
+
+## 6. Primeiro marco
+**Marco 1 — Identidade visual registrada:** iniciado, aguardando a incorporação do arquivo original da marca ao repositório e a extração técnica dos seus parâmetros.
+
+**Critério de conclusão:** manual da marca atualizado com especificações verificadas e aprovadas pelo usuário, sem substituir ou redesenhar a identidade original.
