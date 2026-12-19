@@ -14,7 +14,7 @@ on:
       - "package.json"
       - "capacitor.config.json"
       - "scripts/prepare-android.mjs"
-      - ".github/workflows/android-apk.yml"
+      - "scripts/verify-android-apk.mjs"\n      - ".github/workflows/android-apk.yml"
 
 permissions:
   contents: read
