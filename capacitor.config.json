@@ -1,0 +1,8 @@
+{
+  "appId": "com.edgastos.app",
+  "appName": "EdGastos",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

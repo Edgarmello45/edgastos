@@ -6,11 +6,19 @@
   "scripts": {
     "test:cucs": "node --test tests/cucs.test.mjs tests/firestore-errors.test.mjs",
     "test:auth": "node --test tests/auth-emulator.test.mjs",
-    "test:rules": "node --test tests/firestore-rules.test.mjs"
+    "test:rules": "node --test tests/firestore-rules.test.mjs",
+    "prepare:android": "node scripts/prepare-android.mjs"
   },
   "devDependencies": {
     "@firebase/rules-unit-testing": "6.0.0",
     "firebase": "13.5.1",
-    "firebase-tools": "16.0.0"
+    "firebase-tools": "16.0.0",
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^7.4.3",
+    "sharp": "^0.34.5"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
   }
 }
