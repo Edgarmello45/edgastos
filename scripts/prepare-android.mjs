@@ -12,14 +12,22 @@ for (const dir of ["css", "js", "assets"]) {
   await cp(new URL("../" + dir, import.meta.url), new URL(dir, webDir), { recursive: true });
 }
 
-// Render native launcher source from the approved icon SVG without changing it.
+// Capacitor Assets reads assets/icon.png and assets/splash.png.
+// Both are rendered from the approved EdGastos source artwork.
 const iconPath = fileURLToPath(new URL("../assets/app-icon.svg", import.meta.url));
-const iconOutput = fileURLToPath(new URL("../assets/icon-only.png", import.meta.url));
+const iconOutput = fileURLToPath(new URL("../assets/icon.png", import.meta.url));
+const iconOnlyOutput = fileURLToPath(new URL("../assets/icon-only.png", import.meta.url));
 const splashOutput = fileURLToPath(new URL("../assets/splash.png", import.meta.url));
 
-await sharp(iconPath).resize(1024, 1024, { fit: "contain", background: "#ffffff" })
-  .png().toFile(iconOutput);
-await sharp(iconPath).resize(1024, 1024, { fit: "contain", background: "#ffffff" })
-  .png().toFile(splashOutput);
+const renderIcon = (outputPath) => sharp(iconPath)
+  .resize(1024, 1024, { fit: "contain", background: "#ffffff" })
+  .png()
+  .toFile(outputPath);
 
-console.log("Android web bundle prepared from the current EdGastos web app.");
+await Promise.all([
+  renderIcon(iconOutput),
+  renderIcon(iconOnlyOutput),
+  renderIcon(splashOutput),
+]);
+
+console.log("Android web bundle and native launcher artwork prepared from the EdGastos source icon.");
