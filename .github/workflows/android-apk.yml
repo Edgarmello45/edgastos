@@ -2,6 +2,8 @@ name: Android APK
 
 on:
   workflow_dispatch:
+  push:
+    branches: [android/apk-primeira-compilacao]
   pull_request:
     branches: [main]
     paths:
