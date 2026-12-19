@@ -71,3 +71,14 @@ A arte aprovada foi recuperada da seção 14 do manual técnico de identidade vi
 
 **Implementação em branch:** commits `95c2a6029374ea81af92227171bc9f783ab308f3` e `5af34ece3e587ee6395e0fb52a731869b2f2e31e`.  
 **Pendente:** validação da CI, publicação controlada no Hosting e confirmação visual no Samsung Android. A aprovação visual original permanece inalterada; esta atualização registra apenas a preparação técnica.
+
+
+### Atualização da AT do ícone Android — 19/12/2026
+
+- **Branch auditada:** `android/apk-primeira-compilacao`; commit `4ac04917958224706b7c8d5d2a7d02a68f711681`.
+- **CI Android:** execução `50529773296` aprovada; geração de recursos nativos, build APK e etapa de inspeção do ícone dentro do APK concluídos com sucesso.
+- **Inspeção do artefato:** APK contém ícones raster nas densidades Android, XML adaptativo, foreground e background. PNG extraído do APK mostra a arte EG, não um quadrado branco vazio.
+- **Causa raiz corrigida:** o SVG aprovado usa WebP incorporado; o script passou a decodificar WebP e gerar os recursos Android corretamente.
+- **Decisão CUVI preservada:** nenhuma alteração/reinterpretação da arte aprovada foi autorizada; o SVG continua apontando para a arte incorporada já registrada.
+- **PENDENTE:** assinatura persistente de release, lockfile reprodutível e conferência visual no Samsung. A comparação entre dois APKs debug mostrou fingerprints diferentes; não tratar os APKs atuais como atualizações compatíveis.
+- **Parecer:** geração/empacotamento do ícone APROVADOS tecnicamente; distribuição Android/atualização ainda PENDENTE. A aprovação visual original permanece inalterada e não é substituída por aprovação automática do CI.
