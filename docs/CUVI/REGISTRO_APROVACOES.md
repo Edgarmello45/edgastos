@@ -63,3 +63,11 @@ A aprovação operacional do CUCS está confirmada no escopo implementado. Não 
 ### Separação de escopos
 
 A aprovação do CUCS não conclui a instalação PWA nem a etapa do ícone CUVI. O ícone original aprovado em 19/12/2026 continua sendo a referência visual obrigatória; seu arquivo binário original ainda precisa ser localizado e incorporado sem redesenho. A etapa técnica de instalação permanece em andamento.
+
+
+### Atualização técnica do ícone — 19/12/2026
+
+A arte aprovada foi recuperada da seção 14 do manual técnico de identidade visual e incorporada à branch `cuvi/primeira-etapa-icone-aprovado` em `assets/app-icon.svg`, como SVG auto-contido, sem depender de arquivo de imagem externo. O service worker recebeu a versão de cache `edgastos-shell-v2`.
+
+**Implementação em branch:** commits `95c2a6029374ea81af92227171bc9f783ab308f3` e `5af34ece3e587ee6395e0fb52a731869b2f2e31e`.  
+**Pendente:** validação da CI, publicação controlada no Hosting e confirmação visual no Samsung Android. A aprovação visual original permanece inalterada; esta atualização registra apenas a preparação técnica.
