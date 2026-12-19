@@ -14,9 +14,12 @@ for (const dir of ["css", "js", "assets"]) {
 
 // Render native launcher source from the approved icon SVG without changing it.
 const iconPath = fileURLToPath(new URL("../assets/app-icon.svg", import.meta.url));
+const iconOutput = fileURLToPath(new URL("../assets/icon-only.png", import.meta.url));
+const splashOutput = fileURLToPath(new URL("../assets/splash.png", import.meta.url));
+
 await sharp(iconPath).resize(1024, 1024, { fit: "contain", background: "#ffffff" })
-  .png().toFile(new URL("../assets/icon-only.png", import.meta.url));
+  .png().toFile(iconOutput);
 await sharp(iconPath).resize(1024, 1024, { fit: "contain", background: "#ffffff" })
-  .png().toFile(new URL("../assets/splash.png", import.meta.url));
+  .png().toFile(splashOutput);
 
 console.log("Android web bundle prepared from the current EdGastos web app.");
