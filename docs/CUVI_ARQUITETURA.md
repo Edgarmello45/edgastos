@@ -83,4 +83,22 @@ O manifesto continua declarando o SVG como ícone `sizes: any`. O service worker
 **Branch de trabalho:** `cuvi/primeira-etapa-icone-aprovado`.  
 **Commits:** `95c2a6029374ea81af92227171bc9f783ab308f3` (SVG auto-contido) e `5af34ece3e587ee6395e0fb52a731869b2f2e31e` (cache v2).
 
-**Estado:** implementação preparada na branch de trabalho; ainda não incorporada à `main` nem publicada no Firebase Hosting. A validação de instalação e atualização do ícone no Android real permanece pendente. Não declarar a etapa concluída até CI, deploy e confirmação no dispositivo.
+**Estado registrado à época:** implementação preparada na branch de trabalho. Este estado foi posteriormente atualizado pelo registro da seção 9 abaixo.
+
+
+## 9. Integração na main e publicação — 19/12/2026
+
+- **Pull request:** nº 21 — “CUVI: integrar ícone aprovado e renovar cache PWA”.
+- **Branch de origem:** `cuvi/primeira-etapa-icone-aprovado`.
+- **Integração:** pull request aprovado para integração e merge squash concluído na branch `main`.
+- **Commit de merge:** `f0245794e167002bffb7192f8a1677c6098b8495`.
+- **Arquivos/entregas:** inclusão da arte do ícone em `assets/app-icon.svg`, atualização do cache do service worker para `edgastos-shell-v2` e integração das alterações do PWA.
+- **CI CUCS:** execução GitHub Actions `50506026315` concluída com sucesso. Sintaxe JavaScript, baseline de dependências, testes unitários CUCS e testes de Auth/Firestore nos emuladores concluídos sem falhas.
+- **Validação do deploy:** execução `50506026180`; job `validate` concluído com sucesso, incluindo testes CUCS e Auth/Firestore.
+- **Publicação Firebase:** no último acompanhamento, o job `deploy` ainda estava em andamento, na instalação do Firebase CLI. Autenticação Google Cloud, publicação das regras Firestore e publicação do Firebase Hosting ainda aguardavam execução.
+- **Instalação Android:** PENDENTE. Ainda não houve confirmação de abertura da versão publicada no Samsung nem de instalação na tela inicial.
+
+### Critério para encerrar o primeiro marco
+O marco do ícone/PWA só poderá ser marcado como concluído depois de: (1) job de deploy finalizado com sucesso; (2) URL publicada confirmada; (3) aplicativo aberto no Android; e (4) ícone correto conferido na tela inicial. A aprovação técnica do CI não substitui a conferência visual nem a confirmação do usuário.
+
+**Regra de continuidade:** registrar neste documento cada aprovação formal, alteração visual relevante, integração no GitHub, resultado de CI/deploy e validação no dispositivo, distinguindo claramente estados CONCLUÍDO, EM ANDAMENTO e PENDENTE. Não afirmar publicação ou instalação antes da evidência correspondente.
