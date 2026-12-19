@@ -81,3 +81,16 @@ Testes automatizados: `tests/cucs.test.mjs`. A publicação deve executar os tes
 4. Migrar o histórico Uber com estratégia de preservação dos dados locais.
 5. Expandir a CUCS para operações reais de persistência e autorização em todos os módulos.
 6. Implementar os módulos restantes, biometria, PWA e fluxo de abertura.
+
+
+## 9. AT — auditoria do ícone Android (19/12/2026)
+
+A auditoria técnica foi executada sobre a branch `android/apk-primeira-compilacao`, commit `4ac04917958224706b7c8d5d2a7d02a68f711681`. O workflow Android `50529773296` concluiu com sucesso a preparação, geração de ícones nativos, sincronização Capacitor, compilação APK e inspeção do ícone dentro do APK. O APK extraído contém os recursos launcher raster em múltiplas densidades, XML adaptativo, foreground e background. A imagem extraída do pacote mostra a arte EG e não o ícone branco vazio.
+
+**Causa raiz corrigida:** `assets/app-icon.svg` incorpora a imagem aprovada em WebP; o preparador anterior não reconhecia esse formato. `scripts/prepare-android.mjs` agora decodifica WebP e gera os PNGs de trabalho usados pelo Capacitor.
+
+**Achado impeditivo para atualização:** comparação de certificados de dois APKs debug gerados em execuções GitHub diferentes revelou fingerprints SHA-256 distintos. São assinaturas Android Debug efêmeras, portanto não há garantia de atualização por cima da instalação existente. O artefato atual é apenas debug e não deve ser distribuído como atualização compatível.
+
+**Pendências:** (1) keystore de release persistente, armazenado como segredo do GitHub Actions e nunca versionado; (2) lockfile `package-lock.json` para builds reproduzíveis; (3) APK release; (4) comparação de fingerprint entre builds e teste de atualização sem desinstalar; (5) confirmação visual no Samsung.
+
+**Parecer:** correção do ícone no pacote Android APROVADA tecnicamente; distribuição/atualização Android permanece PENDENTE. Preservar Application ID `com.edgastos.app`. Não remover a instalação para mascarar divergência de assinatura. O relatório detalhado está em `docs/AT_ICON_ANDROID_2026-12-19.md`.
