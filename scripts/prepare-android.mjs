@@ -16,7 +16,7 @@ for (const dir of ["css", "js", "assets"]) {
 // asking Android tooling to rasterize an SVG with a nested image reference.
 const iconSvgPath = fileURLToPath(new URL("../assets/app-icon.svg", import.meta.url));
 const iconSvg = await readFile(iconSvgPath, "utf8");
-const embeddedPng = iconSvg.match(/data:image\\/png;base64,([A-Za-z0-9+/=]+)/);
+const embeddedPng = iconSvg.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/);
 if (!embeddedPng) throw new Error("Approved EdGastos PNG artwork not found in assets/app-icon.svg");
 const logo = Buffer.from(embeddedPng[1], "base64");
 if (logo.length < 1000) throw new Error("Embedded EdGastos artwork is unexpectedly small");
