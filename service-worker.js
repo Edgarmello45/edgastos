@@ -1,9 +1,9 @@
-const CACHE_NAME = "edgastos-shell-v1";
+const CACHE_NAME = "edgastos-shell-v2";
 const APP_SHELL = [
   "/",
   "/index.html",
   "/manifest.webmanifest",
-  "/assets/app-icon.svg",
+  "/assets/edgastos-app-icon.png",
   "/assets/edgastos-marca-oficial.png",
   "/css/style.css",
   "/js/app.js"
