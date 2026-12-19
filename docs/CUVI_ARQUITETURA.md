@@ -95,10 +95,19 @@ O manifesto continua declarando o SVG como ícone `sizes: any`. O service worker
 - **Arquivos/entregas:** inclusão da arte do ícone em `assets/app-icon.svg`, atualização do cache do service worker para `edgastos-shell-v2` e integração das alterações do PWA.
 - **CI CUCS:** execução GitHub Actions `50506026315` concluída com sucesso. Sintaxe JavaScript, baseline de dependências, testes unitários CUCS e testes de Auth/Firestore nos emuladores concluídos sem falhas.
 - **Validação do deploy:** execução `50506026180`; job `validate` concluído com sucesso, incluindo testes CUCS e Auth/Firestore.
-- **Publicação Firebase:** no último acompanhamento, o job `deploy` ainda estava em andamento, na instalação do Firebase CLI. Autenticação Google Cloud, publicação das regras Firestore e publicação do Firebase Hosting ainda aguardavam execução.
+- **Publicação Firebase:** CONCLUÍDA com sucesso pela execução GitHub Actions `50506026180`. O job `deploy` concluiu todas as etapas; as regras Firestore foram compiladas e liberadas, e o Firebase Hosting publicou a versão de produção `82623fbe4abcc9e9`.
+- **URL de produção informada pelo Firebase:** https://edgastos-cd138.web.app/.
+- **Escopo efetivamente publicado:** PWA com manifesto, service worker, tela de login/cadastro e painel inicial; a área Uber está em implementação inicial. As áreas Veículo, Pessoal, Casa, Cartões e Resumo geral ainda exibem aviso de configuração futura. O resumo financeiro ainda é estático. Portanto, publicação concluída não significa que todos os módulos funcionais estejam finalizados.
 - **Instalação Android:** PENDENTE. Ainda não houve confirmação de abertura da versão publicada no Samsung nem de instalação na tela inicial.
 
 ### Critério para encerrar o primeiro marco
 O marco do ícone/PWA só poderá ser marcado como concluído depois de: (1) job de deploy finalizado com sucesso; (2) URL publicada confirmada; (3) aplicativo aberto no Android; e (4) ícone correto conferido na tela inicial. A aprovação técnica do CI não substitui a conferência visual nem a confirmação do usuário.
 
 **Regra de continuidade:** registrar neste documento cada aprovação formal, alteração visual relevante, integração no GitHub, resultado de CI/deploy e validação no dispositivo, distinguindo claramente estados CONCLUÍDO, EM ANDAMENTO e PENDENTE. Não afirmar publicação ou instalação antes da evidência correspondente.
+
+### Atualização de acompanhamento — deploy confirmado
+- **Estado do deploy:** CONCLUÍDO em 19/12/2026.
+- **Versão de produção:** `82623fbe4abcc9e9`.
+- **URL:** https://edgastos-cd138.web.app/.
+- **Instalação no Android:** PENDENTE de confirmação do usuário.
+- **Finalização funcional:** EM ANDAMENTO. A revisão do código publicado identificou que somente login/cadastro e painel inicial estão disponíveis como estrutura; Uber possui formulário e métricas básicas, mas ainda grava no armazenamento local do navegador e não está integrado ao fluxo financeiro/Firestore. As demais áreas e o resumo consolidado permanecem como próximas entregas. A conclusão do deploy não deve ser confundida com a conclusão do aplicativo.
