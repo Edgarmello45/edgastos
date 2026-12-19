@@ -14,7 +14,8 @@ on:
       - "package.json"
       - "capacitor.config.json"
       - "scripts/prepare-android.mjs"
-      - "scripts/verify-android-apk.mjs"\n      - ".github/workflows/android-apk.yml"
+      - "scripts/verify-android-apk.mjs"
+      - ".github/workflows/android-apk.yml"
 
 permissions:
   contents: read
@@ -56,6 +57,9 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
+
+      - name: Audit launcher icon inside final APK
+        run: node scripts/verify-android-apk.mjs
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
