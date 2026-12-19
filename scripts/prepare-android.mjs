@@ -12,63 +12,67 @@ for (const dir of ["css", "js", "assets"]) {
   await cp(new URL("../" + dir, import.meta.url), new URL(dir, webDir), { recursive: true });
 }
 
-// The approved brand PNG is embedded in app-icon.svg. Decode it instead of
-// asking Android tooling to rasterize an SVG with a nested image reference.
+// Use the exact launcher artwork approved and registered by CUVI.
+// The approved SVG embeds a WebP data URI; older preparation only accepted PNG.
 const iconSvgPath = fileURLToPath(new URL("../assets/app-icon.svg", import.meta.url));
 const iconSvg = await readFile(iconSvgPath, "utf8");
-const embeddedPng = iconSvg.match(/data:image\/png;base64,([A-Za-z0-9+/=]+)/);
-if (!embeddedPng) throw new Error("Approved EdGastos PNG artwork not found in assets/app-icon.svg");
-const logo = Buffer.from(embeddedPng[1], "base64");
-if (logo.length < 1000) throw new Error("Embedded EdGastos artwork is unexpectedly small");
+const embeddedImage = iconSvg.match(/data:image\/(?:png|webp|jpeg);base64,([A-Za-z0-9+/=]+)/i);
+if (!embeddedImage) {
+  throw new Error("CUVI-approved launcher artwork not found in assets/app-icon.svg");
+}
+const artwork = Buffer.from(embeddedImage[1], "base64");
+if (artwork.length < 1000) throw new Error("CUVI-approved artwork is unexpectedly small");
 
-const assetsDir = fileURLToPath(new URL("../assets/", import.meta.url));
-const path = (name) => fileURLToPath(new URL("../assets/" + name, import.meta.url));
+const sourceMetadata = await sharp(artwork).metadata();
+if (!sourceMetadata.width || !sourceMetadata.height || sourceMetadata.width < 256 || sourceMetadata.height < 256) {
+  throw new Error("CUVI-approved artwork has invalid or insufficient dimensions");
+}
 
-const resizedForeground = await sharp(logo)
+const assetPath = (name) => fileURLToPath(new URL("../assets/" + name, import.meta.url));
+const resizedArtwork = await sharp(artwork)
   .resize({ width: 640, height: 640, fit: "inside", withoutEnlargement: false })
   .png()
   .toBuffer();
 
-// Legacy/iOS icon: complete approved artwork on a white square canvas.
+// Legacy launcher icon: preserve the approved artwork on a square canvas.
 await sharp({
   create: { width: 1024, height: 1024, channels: 4, background: "#ffffff" }
 })
-  .composite([{ input: resizedForeground, gravity: "centre" }])
+  .composite([{ input: resizedArtwork, gravity: "centre" }])
   .png()
-  .toFile(path("icon-only.png"));
+  .toFile(assetPath("icon-only.png"));
 
-// Android adaptive foreground MUST be transparent around the logo. Keep the
-// artwork inside the central safe area so launcher masks cannot crop it.
+// Adaptive foreground: transparent outside the centered approved artwork.
 await sharp({
   create: { width: 1024, height: 1024, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 0 } }
 })
-  .composite([{ input: resizedForeground, gravity: "centre" }])
+  .composite([{ input: resizedArtwork, gravity: "centre" }])
   .png()
-  .toFile(path("icon-foreground.png"));
+  .toFile(assetPath("icon-foreground.png"));
 
-// Separate opaque background layer required by Capacitor's adaptive icon generator.
+// Adaptive background remains a separate opaque layer.
 await sharp({
   create: { width: 1024, height: 1024, channels: 4, background: "#ffffff" }
 })
   .png()
-  .toFile(path("icon-background.png"));
+  .toFile(assetPath("icon-background.png"));
 
 // Splash source meets Capacitor's documented minimum size.
-const splashLogo = await sharp(logo)
+const splashArtwork = await sharp(artwork)
   .resize({ width: 1250, height: 1250, fit: "inside" })
   .png()
   .toBuffer();
 await sharp({
   create: { width: 2732, height: 2732, channels: 4, background: "#ffffff" }
 })
-  .composite([{ input: splashLogo, gravity: "centre" }])
+  .composite([{ input: splashArtwork, gravity: "centre" }])
   .png()
-  .toFile(path("splash.png"));
+  .toFile(assetPath("splash.png"));
 
 const checks = await Promise.all(
   ["icon-only.png", "icon-foreground.png", "icon-background.png", "splash.png"].map(async (name) => ({
     name,
-    ...(await sharp(path(name)).metadata())
+    ...(await sharp(assetPath(name)).metadata())
   }))
 );
 for (const item of checks) {
@@ -78,4 +82,14 @@ for (const item of checks) {
 }
 const foreground = checks.find((item) => item.name === "icon-foreground.png");
 if (!foreground.hasAlpha) throw new Error("Adaptive foreground lost its alpha channel");
-console.log("Android artwork generated: legacy icon, transparent adaptive foreground, white adaptive background, and 2732px splash.");
+
+const foregroundPixels = await sharp(assetPath("icon-foreground.png"))
+  .raw()
+  .toBuffer({ resolveWithObject: true });
+if (foregroundPixels.info.channels !== 4 || foregroundPixels.data[3] !== 0) {
+  throw new Error("Adaptive foreground corner must remain transparent");
+}
+const background = await sharp(assetPath("icon-background.png")).metadata();
+if (!background.hasAlpha) throw new Error("Adaptive background must preserve an alpha-capable PNG channel");
+
+console.log("CUVI-approved Android artwork generated and validated: legacy icon, transparent adaptive foreground, separate background, and splash.");
