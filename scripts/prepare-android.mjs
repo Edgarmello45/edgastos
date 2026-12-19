@@ -1,5 +1,6 @@
 import { cp, mkdir } from "node:fs/promises";
 import sharp from "sharp";
+import { fileURLToPath } from "node:url";
 
 const webDir = new URL("../www/", import.meta.url);
 await mkdir(webDir, { recursive: true });
@@ -12,7 +13,7 @@ for (const dir of ["css", "js", "assets"]) {
 }
 
 // Render native launcher source from the approved icon SVG without changing it.
-const iconPath = new URL("../assets/app-icon.svg", import.meta.url);
+const iconPath = fileURLToPath(new URL("../assets/app-icon.svg", import.meta.url));
 await sharp(iconPath).resize(1024, 1024, { fit: "contain", background: "#ffffff" })
   .png().toFile(new URL("../assets/icon-only.png", import.meta.url));
 await sharp(iconPath).resize(1024, 1024, { fit: "contain", background: "#ffffff" })
