@@ -72,3 +72,15 @@ Regras:
 **Marco 1 — Identidade visual registrada:** iniciado, aguardando a incorporação do arquivo original da marca ao repositório e a extração técnica dos seus parâmetros.
 
 **Critério de conclusão:** manual da marca atualizado com especificações verificadas e aprovadas pelo usuário, sem substituir ou redesenhar a identidade original.
+
+
+## 8. Implementação técnica do ícone aprovado — 19/12/2026
+
+A arte do ícone aprovada em 15/12/2026 foi recuperada da seção 14 do arquivo de referência `EdGastos_Identidade_Visual_Manual_Tecnico_v0.4(1).docx`, preservando o símbolo EG azul-marinho e verde, o gráfico crescente, a seta ascendente e o quadrado branco arredondado. A arte foi convertida para um SVG auto-contido em `assets/app-icon.svg`, com a imagem incorporada como dado interno, eliminando a dependência de uma imagem externa que poderia não ser carregada pelo gerador do ícone PWA.
+
+O manifesto continua declarando o SVG como ícone `sizes: any`. O service worker foi atualizado para o cache `edgastos-shell-v2`, para que o navegador busque a versão nova do ativo em vez de reutilizar o cache anterior.
+
+**Branch de trabalho:** `cuvi/primeira-etapa-icone-aprovado`.  
+**Commits:** `95c2a6029374ea81af92227171bc9f783ab308f3` (SVG auto-contido) e `5af34ece3e587ee6395e0fb52a731869b2f2e31e` (cache v2).
+
+**Estado:** implementação preparada na branch de trabalho; ainda não incorporada à `main` nem publicada no Firebase Hosting. A validação de instalação e atualização do ícone no Android real permanece pendente. Não declarar a etapa concluída até CI, deploy e confirmação no dispositivo.
